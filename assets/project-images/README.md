@@ -1,2 +1,2 @@
-Add project images here, for example `launch-workspace-1.webp`.
-Then list the file name in the project's `images` array in `data.js`.
+Publish only redacted images in `public/`. Originals in this folder stay out of Git.
+List file names in the `images` array in `data.js`, for example `public/crm-1.webp`.

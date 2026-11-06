@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Private source material: never publish
+콜로소_업무정리*.md
+assets/project-images/*.png
+assets/project-images/*.jpg
+assets/project-images/*.jpeg
+노션 이력서/
+*.zip
