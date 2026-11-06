@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Launch workspace demo</title>
+<style>
+:root{--bg:#fff;--soft:#f5f5f5;--ink:#111;--muted:#707072;--line:#cacacb;--accent:#111;--amber:#707072}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;padding:16px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}button{font:inherit;cursor:pointer;border-radius:30px}
+nav button{padding:7px 12px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}nav button.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+h1{font-size:18px;margin:0 0 3px}.m{color:var(--muted)}.p{height:8px;background:var(--soft);margin:12px 0;overflow:hidden}.p i{display:block;height:100%;background:var(--accent);transition:width .2s}
+label{display:flex;justify-content:space-between;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line);cursor:pointer}label span:first-child{display:flex;gap:9px}.d{color:var(--amber);white-space:nowrap}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.g div{background:var(--soft);padding:12px}.g b{display:block;font-size:22px}
+.b{display:grid;grid-template-columns:90px 1fr 42px;gap:8px;align-items:center;margin:9px 0}.b i{display:block;height:12px;background:var(--accent)}
+textarea{width:100%;height:150px;padding:10px;font:inherit;background:var(--soft);color:var(--ink);border:1px solid var(--line)}.go{margin-top:8px;padding:8px 12px;border:0;background:var(--accent);color:var(--bg)}
+@media(max-width:480px){.g{grid-template-columns:1fr}}
+</style></head><body>
+<nav id="n"></nav><main id="v"></main>
+<script>
+const L=new URLSearchParams(location.search).get("lang")==="ko"?"ko":"en";
+const C={en:{tabs:["Task board","Launch report","SMS draft"],course:"Sample course: Watercolor Basics",days:"Launch in 8 business days",tasks:[["Check landing page copy","D-8"],["Prepare speaker slides","D-8"],["Request ad creatives","D-6"],["Schedule launch SMS","D-3"],["Publish launch banner","D-0"]],done:"done",stats:[["Visits","4,820"],["Purchases","126"],["Ad spend","₩1.8M"]],ch:"Sample results by channel",chs:[["Meta",58],["SMS",27],["Organic",15]],drafts:["[Sample] Your first watercolor class opens today.\n\nLearn color mixing, simple layers and a full landscape in six weeks.\n\nSee the course page to get started.","[Sample] Start painting this week.\n\nSix short projects guide you from your first wash to a finished piece.\n\nCheck the class details today."],gen:"Generate another draft"},
+ko:{tabs:["작업보드","오픈 리포트","문자 초안"],course:"샘플 강의: 수채화 기초",days:"오픈까지 8영업일",tasks:[["상세페이지 문구 확인","D-8"],["연사 슬라이드 준비","D-8"],["광고 소재 요청","D-6"],["오픈 문자 예약","D-3"],["오픈 배너 게시","D-0"]],done:"완료",stats:[["방문","4,820"],["구매","126"],["광고비","180만 원"]],ch:"채널별 샘플 성과",chs:[["메타",58],["문자",27],["오가닉",15]],drafts:["[샘플] 첫 수채화 클래스가 오늘 열립니다.\n\n색 섞기, 레이어, 풍경화까지 6주 동안 배워 보세요.\n\n강의 페이지에서 자세히 확인해 보세요.","[샘플] 이번 주, 첫 붓을 들어 보세요.\n\n짧은 프로젝트 6개로 완성작까지 이어집니다.\n\n오늘 수업 내용을 확인해 보세요."],gen:"다른 초안 생성"}}[L];
+let tab=0,done=[true,true,false,false,false],draft=0;const v=document.querySelector("#v"),n=document.querySelector("#n");
+function head(){return `<h1>${C.course}</h1><div class="m">${C.days}</div>`}
+function draw(){n.innerHTML="";C.tabs.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;if(i===tab)b.className="on";b.onclick=()=>{tab=i;draw()};n.append(b)});
+if(tab===0){const c=done.filter(Boolean).length,p=Math.round(c/done.length*100);v.innerHTML=head()+`<div class="p"><i style="width:${p}%"></i></div><div class="m">${p}% ${C.done}</div>`+C.tasks.map((t,i)=>`<label><span><input id="task${i}" type="checkbox" data-i="${i}" ${done[i]?"checked":""}>${t[0]}</span><span class="d">${t[1]}</span></label>`).join("");v.querySelectorAll("input").forEach(e=>e.onchange=()=>{done[+e.dataset.i]=e.checked;draw()})}
+if(tab===1)v.innerHTML=head()+`<div class="g">${C.stats.map(s=>`<div><b>${s[1]}</b><span class="m">${s[0]}</span></div>`).join("")}</div><h1>${C.ch}</h1>`+C.chs.map(s=>`<div class="b"><span>${s[0]}</span><i style="width:${s[1]}%"></i><span>${s[1]}%</span></div>`).join("");
+if(tab===2){v.innerHTML=head()+`<p></p><textarea id="draft" aria-label="SMS draft" readonly></textarea><button class="go" id="gen">${C.gen}</button>`;document.querySelector("#draft").value=C.drafts[draft];document.querySelector("#gen").onclick=()=>{draft=(draft+1)%C.drafts.length;draw()}}}
+draw();
+</script></body></html>
