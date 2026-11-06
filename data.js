@@ -56,6 +56,20 @@ PROJECTS.sort((a,b)=>(b.featured||0)-(a.featured||0));
 
 for(let i=PROJECTS.length-1;i>=0;i--)if(["localized-slides","sms","open-report"].includes(PROJECTS[i].id))PROJECTS.splice(i,1);
 
+/* Live2D results from the campaign retrospective. Revenue amounts stay private. */
+(p=>{p.en.o=["99.6% of the revenue target reached","Second phase drove about 62% of revenue and 57% of orders in a shorter period","New-customer share of orders rose from 15.8% to 19.6%"];p.en.d=["Moved to a short coupon in the second phase after the first phase drew traffic but converted weakly.","Expanded in-app messages to four placements, including course and classroom pages.","Checked popups against holdout groups instead of crediting Braze-attributed revenue. Results were mixed: one placement was 0.96pp above holdout and two were below."];p.ko.o=["매출 KPI 99.6% 달성","2차가 더 짧은 기간에 매출의 약 62%, 거래의 약 57%를 견인","거래 중 신규 고객 비중 15.8% → 19.6%"];p.ko.d=["1차는 유입에 비해 전환이 낮아, 2차에 단기 쿠폰으로 긴급성을 높였습니다.","인앱 메시지를 강의 상세와 강의장을 포함한 4개 지면으로 확장했습니다.","브레이즈 기여 매출 대신 대조군과 비교해 팝업 효과를 판단했습니다. 1개 지면은 대조군보다 0.96%p 높았고 2개 지면은 낮아 결과가 엇갈렸습니다."]})(PROJECTS.find(p=>p.id==="promotion"));
+
+/* CX automation details from the three Notion sub-projects. */
+(p=>{p.images=["public/cx-1.webp","public/cx-2.webp","public/cx-3.webp","public/cx-4.webp"];p.cover="public/cx-2.webp";p.flow={en:["Form request","Hourly trigger","Route by document","Fill template","Save PDF","Mark as issued"],ko:["폼 신청","1시간 트리거","문서 유형 분기","템플릿 입력","PDF 저장","발급 완료 표시"]};
+p.en.r="Identified the repetitive tasks, then designed and built each automation. I had no JavaScript experience and used ChatGPT from design through debugging.";
+p.en.b=["Service A: attendance confirmations and year-end receipts, with templates chosen by request type and whether attendance rate was requested","Service B: German and Korean completion certificates, with level detection and course hours calculated from product names","Duplicate requests handled with _01 and _02 file names, plus an issued-status mark","Hourly triggers so requests arriving on weekends or at night were already saved to the shared drive","Daily sheets for point recovery and CRM created automatically before work","Signup-date cohorts sorted automatically into email and message send lists"];
+p.en.o=["Document issuing: 3–5 minutes to an average of 16 seconds, up to 19 times faster","Zero manual entry errors, duplicates or omissions","Four documents a day: 12–20 minutes to under 1 minute","CRM list preparation: 10 minutes to about 1 minute","About 90% of off-hour work removed"];
+p.en.d=["Started with the most repetitive, lowest-difficulty work.","Designed around sheets because platform policy limited direct API access.","Automated only the parts allowed by permissions, and left data extraction and sending manual.","Kept point recovery manual after a policy change on Aug 8 removed the need for filtering.","Some documents stayed manual where payment data was unavailable and volume was low."];
+p.ko.r="반복 업무를 찾아 자동화를 직접 설계하고 구축했습니다. JavaScript 경험이 없는 상태에서 ChatGPT를 활용해 설계부터 디버깅까지 수행했습니다.";
+p.ko.b=["A 서비스: 수강확인증과 연말정산 영수증, 신청 유형과 수강률 기재 여부에 따라 템플릿 분기","B 서비스: 독문·국문 수료증, 상품명 기반 레벨 판별과 수강 시간 자동 계산","중복 신청은 _01, _02 파일명으로 구분하고 발급 완료 표시","1시간 트리거로 주말·야간 신청 건도 공유 드라이브에 자동 저장","포인트 회수와 CRM용 일일 시트를 업무 시작 전에 자동 생성","가입일 코호트를 이메일·메시지 발송 대상으로 자동 분류"];
+p.ko.o=["문서 발급 3~5분 → 평균 16초, 최대 19배 단축","수기 오류·중복·누락 0건","하루 4건 기준 12~20분 → 1분 미만","CRM 대상자 정리 10분 → 약 1분","주말·근무 외 업무 약 90% 제거"];
+p.ko.d=["반복성이 높고 난이도가 낮은 업무부터 자동화했습니다.","플랫폼 정책상 직접 API 접근이 제한되어 시트 중심으로 설계했습니다.","권한 안에서 가능한 범위만 자동화하고 데이터 추출과 발송은 수기로 남겼습니다.","8월 8일 정책 변경으로 필터링이 필요 없어진 포인트 회수는 수기로 유지했습니다.","결제 데이터를 확보할 수 없고 발급량이 적은 일부 문서는 수기로 유지했습니다."]})(PROJECTS.find(p=>p.id==="cx-automation"));
+
 /* Display order. Deutsch Tiles is shown separately as a personal product. */
 const PROJECT_ORDER=["launch-workspace","crm-dashboard","meta-x","voc","refund","promotion","ga4-gtm","migration","lg-thinq","cx-automation","rfm-crm"];
 const PRODUCT=PROJECTS.find(p=>p.id==="deutsch-tiles");
