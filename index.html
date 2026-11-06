@@ -3,56 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Junghyeon Ahn | Marketing Automation</title>
+<title>Junghyeon Ahn | CRM & Marketing Automation</title>
 <meta name="description" content="Portfolio of Junghyeon Ahn, a CRM and marketing automation specialist.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Black+Han+Sans&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-<header class="head"><div class="top">
-  <a class="name" href="#top">Junghyeon Ahn</a>
-  <nav>
-    <a href="#demos" data-i="navDemos"></a>
-    <a href="#work" data-i="navWork"></a>
-    <a href="#contact" data-i="navContact"></a>
-    <button id="lang" type="button" aria-label="Change language">KO</button>
-  </nav>
-</div></header>
-<main id="top">
-  <section class="hero"><div class="hero-in">
-    <p class="tag" data-i="role"></p>
-    <h1 data-i="headline"></h1>
-    <p class="lead" data-i="lead"></p>
-    <a class="pill" href="#demos" data-i="cta"></a>
-    <dl class="facts" id="facts"></dl>
-  </div></section>
-  <section id="demos" class="band">
-    <div class="wrap">
-      <h2 data-i="demoTitle"></h2>
-      <p class="sub" data-i="demoSub"></p>
-      <div class="tabs" role="tablist" id="demoTabs"></div>
-      <div class="frame">
-        <div class="bar"><span id="demoName"></span><span class="sample" data-i="sample"></span></div>
-        <iframe id="demoFrame" title="Interactive demo"></iframe>
-      </div>
-      <p class="note" id="demoNote"></p>
-    </div>
-  </section>
-  <section id="work" class="wrap">
-    <h2 data-i="workTitle"></h2>
-    <div id="cases"></div>
-  </section>
-  <section id="contact" class="wrap contact">
-    <h2 data-i="contactTitle"></h2>
-    <p data-i="contactText"></p>
-    <p class="links">
-      <a class="pill" href="mailto:ro033026@gmail.com">ro033026@gmail.com</a>
-      <a class="pill" href="https://www.linkedin.com/in/junghyeon-ahn/" target="_blank" rel="noopener">LinkedIn</a>
-    </p>
-  </section>
-</main>
-<script src="app.js"></script>
+<body data-page="home">
+<header class="head" id="header"></header>
+<main id="main"></main>
+<footer class="foot"><div class="wrap" id="footer"></div></footer>
+<script src="data.js"></script>
+<script src="site.js"></script>
 </body>
 </html>
