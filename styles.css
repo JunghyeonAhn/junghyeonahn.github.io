@@ -71,7 +71,7 @@ h3{font:700 18px/1.4 var(--font);color:var(--ink);margin:0}
 .gallery .plate:first-child:last-child{grid-column:1/-1;aspect-ratio:2/1}
 .sub{margin:48px 0 14px}
 .demo{border:1px solid var(--line)}
-.demo iframe{display:block;width:100%;height:540px;border:0;background:var(--canvas)}
+.demo iframe{display:block;width:100%;height:680px;border:0;background:var(--canvas)}
 .empty{border:1px dashed var(--line-strong);background:var(--card);padding:48px 24px;text-align:center;color:var(--muted);font-size:14px}
 .detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:32px}
 .detail p{margin:8px 0 0}
