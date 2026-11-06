@@ -55,3 +55,10 @@ PROJECTS.sort((a,b)=>(b.featured||0)-(a.featured||0));
 ].forEach(([id,x])=>{const p=PROJECTS.find(q=>q.id===id);if(x.tools)p.tools=x.tools;if(x.flow)p.flow=x.flow;["en","ko"].forEach(l=>{p[l].d=[...new Set([...(id==="meta-x"?(p[l].d||[]):[]),...x[l].d])];const {d:_,...r}=x[l];Object.assign(p[l],r)})});
 
 for(let i=PROJECTS.length-1;i>=0;i--)if(["localized-slides","sms","open-report"].includes(PROJECTS[i].id))PROJECTS.splice(i,1);
+
+/* Display order. Deutsch Tiles is shown separately as a personal product. */
+const PROJECT_ORDER=["launch-workspace","crm-dashboard","meta-x","voc","refund","promotion","ga4-gtm","migration","lg-thinq","cx-automation","rfm-crm"];
+const PRODUCT=PROJECTS.find(p=>p.id==="deutsch-tiles");
+const LISTED=PROJECT_ORDER.map(id=>PROJECTS.find(p=>p.id===id));
+LISTED.forEach((p,i)=>{p.featured=i<3?1:0});
+UI.en.productLabel="Personal product";UI.ko.productLabel="직접 만든 제품";
