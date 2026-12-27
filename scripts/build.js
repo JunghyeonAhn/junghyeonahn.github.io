@@ -11,10 +11,10 @@ const SITE=(process.env.SITE_URL||CFG.siteUrl).replace(/\/$/,"");
 const CANON=SITE+CFG.basePath.replace(/\/$/,""); // canonical always points at the primary host
 const VERIFY=(CFG.googleSiteVerification?`\n<meta name="google-site-verification" content="${CFG.googleSiteVerification}">`:"")+(CFG.bingSiteVerification?`\n<meta name="msvalidate.01" content="${CFG.bingSiteVerification}">`:"");
 const TODAY=new Date().toISOString().slice(0,10);
-const CONTACT={email:CFG.contactEmail||"",linkedin:CFG.linkedin,github:CFG.github};
+const CONTACT={email:CFG.contactEmail||"",linkedin:CFG.linkedin,github:CFG.github,resume:CFG.resumeUrl||""};
 
 const ctx={module:{exports:{}},console,CONTACT};vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(ROOT,"data.js"),"utf8")+"\n;this.__d={UI,PROFILE,IMPACT,SKILLS,EXPERIENCE,EDUCATION,PROJECTS,LISTED,PRODUCTS,FLOWS};",ctx,{filename:"data.js"});
+vm.runInContext(fs.readFileSync(path.join(ROOT,"data.js"),"utf8")+"\n;this.__d={UI,PROFILE,IMPACT,SKILLS,EXPERIENCE,EDUCATION,PROJECTS,LISTED,PRODUCTS,FLOWS,UNLISTED};",ctx,{filename:"data.js"});
 vm.runInContext(fs.readFileSync(path.join(__dirname,"render.js"),"utf8"),ctx,{filename:"render.js"});
 const R=ctx.module.exports,D=ctx.__d,{esc}=R;
 
@@ -43,7 +43,7 @@ function page({lang,rel,other,title,desc,body,pageType,ld,image}){
 <link rel="canonical" href="${abs(rel)}">
 <link rel="alternate" hreflang="en" href="${abs(alt.en)}">
 <link rel="alternate" hreflang="ko" href="${abs(alt.ko)}">
-<link rel="alternate" hreflang="x-default" href="${abs(alt.en)}">
+<link rel="alternate" hreflang="x-default" href="${abs(alt.ko)}">
 <meta property="og:type" content="${pageType==="detail"?"article":"profile"}">
 <meta property="og:site_name" content="Junghyeon Ahn">
 <meta property="og:title" content="${esc(title)}">
@@ -74,8 +74,8 @@ fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 const imgDir=path.join(OUT,"assets/project-images");
 for(const f of fs.readdirSync(imgDir))if(/\.(png|jpe?g)$/i.test(f))fs.rmSync(path.join(imgDir,f));
 
-const urls=[],all=[...D.LISTED,...D.PRODUCTS];
-for(const lang of ["en","ko"]){
+const urls=[],all=[...D.LISTED,...D.PRODUCTS,...D.UNLISTED];
+for(const lang of ["ko","en"]){
   const o=lang==="en"?"ko":"en",P=D.PROFILE[lang],U=D.UI[lang],pre=R.pre(lang),opre=R.pre(o);
   const homeRel=pre+"index.html",listRel=pre+"projects/index.html";
   write(homeRel,page({lang,rel:homeRel,other:opre||"./",pageType:"home",
@@ -86,7 +86,7 @@ for(const lang of ["en","ko"]){
     title:`${U.allTitle} | Junghyeon Ahn`,desc:U.allLead,body:R.listBody(lang),
     ld:[PERSON,{"@type":"CollectionPage",url:abs(listRel),inLanguage:lang,name:U.allTitle,
       mainEntity:{"@type":"ItemList",itemListElement:D.LISTED.map((p,i)=>({"@type":"ListItem",position:i+1,url:abs(R.projUrl(lang,p.id)),name:p[lang].t}))}}]}));
-  if(lang==="en")urls.push([homeRel,"ko/index.html"],[listRel,"ko/projects/index.html"]);
+  if(lang==="en")urls.push([homeRel,"index.html"],[listRel,"projects/index.html"]);
   for(const p of all){const t=p[lang],rel=R.projUrl(lang,p.id)+"index.html",img=p.cover||p.images[0];
     write(rel,page({lang,rel,other:R.projUrl(o,p.id),pageType:"detail",title:`${t.t} | Junghyeon Ahn`,
       desc:[t.s,...(t.o||[]).slice(0,2)].join(" "),body:R.detailBody(p,lang),image:img?CANON+"/assets/project-images/"+img:undefined,
@@ -97,9 +97,9 @@ for(const lang of ["en","ko"]){
 }
 
 // Old addresses keep working: project.html?id=x and projects.html
-write("project.html",`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><base href="${BASE}"><title>Redirecting</title><script>var q=new URLSearchParams(location.search),id=q.get("id"),k="";try{k=localStorage.getItem("lang")==="ko"?"ko/":""}catch(e){}location.replace(document.baseURI+k+(id?"projects/"+encodeURIComponent(id)+"/":"projects/"))</script><a href="projects/">Projects</a>`);
+write("project.html",`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><base href="${BASE}"><title>Redirecting</title><script>var q=new URLSearchParams(location.search),id=q.get("id"),k="";try{k=localStorage.getItem("lang")==="en"?"en/":""}catch(e){}location.replace(document.baseURI+k+(id?"projects/"+encodeURIComponent(id)+"/":"projects/"))</script><a href="projects/">Projects</a>`);
 write("projects.html",`<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${BASE}projects/"><a href="${BASE}projects/">Projects</a>`);
-write("404.html",`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><base href="${BASE}"><title>Page not found | Junghyeon Ahn</title><link rel="stylesheet" href="styles.css"><main class="wrap page"><h1>Page not found</h1><p class="lead"><a href="./">Home</a> · <a href="projects/">Projects</a> · <a href="ko/">한국어</a></p></main></html>`);
+write("404.html",`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><base href="${BASE}"><title>Page not found | Junghyeon Ahn</title><link rel="stylesheet" href="styles.css"><main class="wrap page"><h1>Page not found</h1><p class="lead"><a href="./">Home</a> · <a href="projects/">Projects</a> · <a href="en/">English</a></p></main></html>`);
 write(".nojekyll","");
 
 write("sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?>
@@ -135,7 +135,8 @@ ${D.EDUCATION.en.map(e=>`- ${e[0]}, ${e[1]} (${e[2]})`).join("\n")}
 ## Links
 - LinkedIn: ${CONTACT.linkedin}
 - GitHub: ${CONTACT.github}
-- Korean version: ${CANON}/ko/
+- English version: ${CANON}/en/
+- Korean version (default): ${CANON}/
 - Full project detail: ${CANON}/llms-full.txt
 `);
 write("llms-full.txt",`# Junghyeon Ahn: full project detail

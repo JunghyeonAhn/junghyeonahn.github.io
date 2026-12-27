@@ -357,3 +357,58 @@ LISTED.splice(0,LISTED.length,...PROJECT_ORDER.map(id=>PROJECTS.find(p=>p.id===i
 LISTED.forEach((p,i)=>{p.rank=i+1;p.featured=i<6?1:0});
 Object.assign(UI.en,{flowTitle:"How it works",flowHint:"Select a step, or press play.",play:"Play",pause:"Pause",prev:"Previous step",next:"Next step",kinds:{a:"Automated",h:"Person",c:"Check",o:"Result"}});
 Object.assign(UI.ko,{flowTitle:"작동 흐름",flowHint:"단계를 누르거나 재생을 눌러 보세요.",play:"재생",pause:"일시정지",prev:"이전 단계",next:"다음 단계",kinds:{a:"자동",h:"사람",c:"검증",o:"결과"}});
+
+/* Dec 27 layout: four lead case studies, collection work framed by where the data is used, Korean as the default language. */
+(()=>{const g=id=>PROJECTS.find(p=>p.id===id);
+const M={
+"braze-custom":["+26.7%","conversion vs holdout","대조군 대비 전환율"],
+"x-migration":["7,990","targeting rules migrated by the deadline","마감 안에 이관한 타게팅"],
+"launch-workspace":["174","reports built by 9 teammates","팀원 9명이 만든 리포트"],
+"page-pipeline":["3,838","course pages turned into LLM-ready data","LLM용으로 정제한 강의 페이지"],
+"voc":["72K","community posts analysed daily","매일 분석하는 커뮤니티 글"],
+"crm-dashboard":["3 regions","KR, JP and GL campaigns on one screen","KR·JP·GL 캠페인을 한 화면에"],
+"meta-x":["410","high performers picked from 3,130 creatives","3,130개 중 고른 고성과 소재"],
+"solapi":["< 1 min","from sign-up to KakaoTalk message","신청 후 알림톡 도착까지"],
+"crm-report":["16%","gap found between manual and actual send counts","수기 값과 실제 발송 수의 차이 발견"],
+"refund":["5.5% → 2.7%","refund rate in three months","3개월 만의 환불률"],
+"ga4-gtm":["79","events in a tracking system built solo","혼자 설계한 추적 이벤트"],
+"cx-automation":["5 min → 16 s","certificate issuing time","증명서 발급 시간"],
+"best-creative":["Monthly","best creatives and insight drafts","베스트 소재와 인사이트 초안"],
+"promotion":["99.6%","of the revenue target","매출 KPI 달성"],
+"lg-thinq":["Best project","59,297 texts analysed","텍스트 59,297건 분석"],
+"rfm-crm":["40K","customers segmented","세분화한 고객 수"],
+"migration":["153","course pages restored into planning copy","기획 문안으로 복원한 상세페이지"]};
+for(const id in M){const p=g(id);if(!p)continue;p.en.m=[M[id][0],M[id][1]];p.ko.m=[M[id][0].replace("72K","7.2만").replace("3 regions","3개 리전").replace("Monthly","매월").replace("Best project","최우수상").replace("40K","4만"),M[id][2]];}
+g("x-migration").ko.m[0]="7,990건";g("launch-workspace").ko.m[0]="174건";g("page-pipeline").ko.m[0]="3,838개";g("meta-x").ko.m[0]="410개";g("solapi").ko.m[0]="1분 이내";g("ga4-gtm").ko.m[0]="79개";g("migration").ko.m[0]="153개";g("cx-automation").ko.m[0]="5분 → 16초";g("rfm-crm").ko.m[0]="4만 명";
+
+/* The SMS copy generator lives inside the launch workspace. */
+const L=g("launch-workspace");
+L.en.b=[...L.en.b,"SMS copy generator built on a dataset of 1,600+ course pages, following the in-house copy guide"];
+L.ko.b=[...L.ko.b,"상세페이지 1,600개 이상으로 만든 데이터셋 위에서 사내 카피 가이드를 지키는 문자 생성기"];
+
+/* Page pipeline: headline framing plus the migration work as a sub-case. */
+const PP=g("page-pipeline");
+PP.en.t="Course-page data pipeline: 3,838 pages turned into ad copy data";PP.ko.t="상세페이지 데이터 파이프라인: 강의 3,838개를 광고 카피 데이터로";
+PP.en.sub={id:"migration",t:"153 migrated course pages restored into planning copy",s:"Courses moved over without planning documents. The same collect-and-clean approach pulled their page copy, including text inside images, back into the planning sheet."};
+PP.ko.sub={id:"migration",t:"이관 과정 153개를 기획 문안으로 복원",s:"기획 문서 없이 넘어온 과정이 있었습니다. 같은 수집·정제 방식으로 이미지 속 문구까지 꺼내 기획 시트 문안으로 되살렸습니다."};
+
+/* Order: four lead case studies, VOC first in line to swap in. Migration and the academy tracker move out of the list. */
+PROJECT_ORDER.splice(0,PROJECT_ORDER.length,"braze-custom","x-migration","launch-workspace","page-pipeline","voc","crm-dashboard","meta-x","solapi","crm-report","refund","ga4-gtm","cx-automation","best-creative","promotion","lg-thinq","rfm-crm");
+LISTED.splice(0,LISTED.length,...PROJECT_ORDER.map(id=>g(id)));
+LISTED.forEach((p,i)=>{p.rank=i+1;p.featured=i<4?1:0});
+})();
+/* Pages that exist but are not listed on their own. */
+const UNLISTED=["migration","academy"].map(id=>PROJECTS.find(p=>p.id===id));
+
+/* Home: proof lines, the four headline numbers, and the collection work framed by where the data went. */
+const PROOF={en:[["braze-custom","+26.7% conversion vs holdout from in-app experiments"],["x-migration","7,990 X targeting rules migrated by script before the deadline"],["page-pipeline","3,838 course pages turned into ad copy data in 3 regions"]],
+ko:[["braze-custom","인앱 실험으로 대조군 대비 전환율 +26.7%"],["x-migration","X 타게팅 7,990건을 스크립트로 마감 안에 이관"],["page-pipeline","3개 리전 강의 페이지 3,838개를 광고 카피 데이터로"]]};
+const STATS={en:[["x-migration","7,990","X targeting rules migrated by the deadline"],["braze-custom","+26.7%","conversion vs holdout"],["refund","5.5% → 2.7%","refund rate in three months"],["page-pipeline","3,838","course pages turned into LLM-ready data"]],
+ko:[["x-migration","7,990건","마감 안에 이관한 X 타게팅"],["braze-custom","+26.7%","대조군 대비 전환율"],["refund","5.5% → 2.7%","3개월 만의 환불률"],["page-pipeline","3,838개","LLM용으로 정제한 강의 페이지"]]};
+const COLLECT={
+en:{title:"Scattered information, turned into data the team uses",lead:"Collection was never the goal. Each source fed a specific piece of work.",head:["Source","Scale","Used for","Case"],
+rows:[["Course pages in 3 regions","3,838 pages","Catalog-feed ad copy","page-pipeline"],["Migrated course pages","153 pages","Planning-sheet copy","migration"],["Course detail pages","1,600+ pages","SMS copy generator","launch-workspace"],["Community posts and comments","~72K","VOC dashboard","voc"],["Outside academies (partly my work)","11 sites","Instructor scoring","academy"]]},
+ko:{title:"흩어진 정보를 팀이 쓰는 데이터로",lead:"수집 자체가 목적이었던 적은 없습니다. 모은 데이터는 모두 정해진 업무에 쓰였습니다.",head:["수집 대상","규모","쓰인 곳","사례"],
+rows:[["3개 리전 상세페이지","3,838개","카탈로그 광고 카피","page-pipeline"],["이관 과정 상세페이지","153개","기획 시트 문안","migration"],["강의 상세페이지","1,600개+","문자 생성기","launch-workspace"],["커뮤니티 글·댓글","약 7.2만 건","VOC 대시보드","voc"],["외부 아카데미 (일부 참여)","11곳","연사 스코어링","academy"]]}};
+Object.assign(UI.en,{work:"Case studies",moreWork:"More projects",data:"Data work",lang:"KO",open:"Read the case"});
+Object.assign(UI.ko,{work:"대표 사례",moreWork:"다른 프로젝트",data:"데이터 작업",lang:"EN",open:"사례 보기"});
