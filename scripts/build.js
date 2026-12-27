@@ -70,6 +70,8 @@ ${R.header(lang,pageType,other)}
 
 fs.rmSync(OUT,{recursive:true,force:true});fs.mkdirSync(OUT,{recursive:true});
 ["styles.css","site.js","demos","assets"].forEach(copy);
+// search-engine verification files (googleXXXX.html, BingSiteAuth.xml) are published as-is
+for(const f of fs.readdirSync(ROOT))if(/^google[0-9a-f]+\.html$|^BingSiteAuth\.xml$/.test(f))copy(f);
 // private originals are never published even if they exist locally
 const imgDir=path.join(OUT,"assets/project-images");
 for(const f of fs.readdirSync(imgDir))if(/\.(png|jpe?g)$/i.test(f))fs.rmSync(path.join(imgDir,f));
