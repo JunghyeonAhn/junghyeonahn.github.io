@@ -1,37 +1,29 @@
-let lang="en";try{if(localStorage.getItem("lang")==="ko")lang="ko"}catch(e){}
-const $=s=>document.querySelector(s),u=()=>UI[lang],esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const plate=(src,alt)=>src?`<div class="plate"><img src="assets/project-images/${esc(src)}" alt="${esc(alt)}"></div>`:`<div class="plate noimg"><span>${esc(alt)}</span></div>`;
-const steps=p=>{const F=typeof FLOWS!=="undefined"&&FLOWS[p.id];if(F)return F.map(x=>({k:x[0],tool:x[1],t:lang==="ko"?x[4]:x[2],d:lang==="ko"?x[5]:x[3]}));return p.flow?p.flow[lang].map(t=>({k:"a",tool:"",t,d:""})):[]};
-const mini=p=>{const S=steps(p);return S.length?`<div class="plate mini" aria-hidden="true"><b>${esc(p[lang].t)}</b><span class="chain">${S.slice(0,5).map(x=>`<i class="k-${x.k}">${esc(x.t)}</i>`).join("")}</span></div>`:""};
-const card=p=>{const t=p[lang],img=p.cover||p.images[0];return `<a class="card" href="project.html?id=${p.id}">${img?plate(img,t.t):(mini(p)||plate(null,t.t))}<div class="txt"><small>${p.rank?`<em class="rank">${String(p.rank).padStart(2,"0")}</em>`:""}${t.org} · ${u().cats[p.cat]}${t.status?` · <span class="st">${t.status}</span>`:""}</small><h3>${t.t}</h3><p>${t.s}</p><span class="more">${u().details} ›</span></div></a>`};
-function flowBox(p){const S=steps(p),U=u();if(!S.length)return "";const kinds=[...new Set(S.map(x=>x.k))];
-return `<section class="fx" data-n="${S.length}" style="--n:${S.length}"><div class="fx-head"><h2>${U.flowTitle}</h2><div class="fx-ctl"><button type="button" class="fx-btn" data-a="prev" aria-label="${U.prev}">‹</button><button type="button" class="fx-btn play" data-a="play" aria-pressed="false">${U.play}</button><button type="button" class="fx-btn" data-a="next" aria-label="${U.next}">›</button></div></div><p class="fx-hint">${U.flowHint}</p><ul class="fx-legend">${kinds.map(k=>`<li class="k-${k}">${U.kinds[k]}</li>`).join("")}</ul>
-<ol class="fx-track" role="tablist">${S.map((x,i)=>`<li class="k-${x.k}"><button type="button" role="tab" id="fx-t${i}" aria-controls="fx-panel" aria-selected="${i===0}" tabindex="${i===0?0:-1}" data-i="${i}"><span class="no">${i+1}</span><span class="nm">${esc(x.t)}</span></button><div class="fx-d"><p>${esc(x.d)}</p>${x.tool?`<span class="tool">${esc(x.tool)}</span>`:""}</div></li>`).join("")}<span class="fx-bar" aria-hidden="true"></span></ol>
-<div class="fx-panel" id="fx-panel" role="tabpanel" aria-live="polite"></div></section>`}
-function flowInit(){const box=document.querySelector(".fx");if(!box)return;const btns=[...box.querySelectorAll(".fx-track button")],lis=[...box.querySelectorAll(".fx-track li")],panel=box.querySelector(".fx-panel"),play=box.querySelector(".play"),U=u(),n=btns.length;let cur=0,timer=null;
-const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const show=(i,focus)=>{cur=(i+n)%n;btns.forEach((b,j)=>{b.setAttribute("aria-selected",j===cur);b.tabIndex=j===cur?0:-1;lis[j].classList.toggle("on",j===cur);lis[j].classList.toggle("done",j<cur)});box.style.setProperty("--p",n>1?cur/(n-1):1);const li=lis[cur],k=li.className.match(/k-(\w)/)[1];panel.innerHTML=`<p class="eyebrow"><span class="kd k-${k}">${U.kinds[k]}</span> ${cur+1} / ${n}</p><h3>${btns[cur].querySelector(".nm").textContent}</h3>${li.querySelector(".fx-d").innerHTML}`;panel.setAttribute("aria-labelledby","fx-t"+cur);if(focus)btns[cur].focus()};
-const stop=()=>{clearInterval(timer);timer=null;play.textContent=U.play;play.setAttribute("aria-pressed","false")};
-const start=()=>{if(cur===n-1)show(0);play.textContent=U.pause;play.setAttribute("aria-pressed","true");timer=setInterval(()=>{if(cur>=n-1){stop();return}show(cur+1)},reduce?3500:2200)};
-btns.forEach((b,i)=>{b.onclick=()=>{stop();show(i)};b.onkeydown=e=>{const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(m){e.preventDefault();stop();show(cur+m,true)}else if(e.key==="Home"){e.preventDefault();stop();show(0,true)}else if(e.key==="End"){e.preventDefault();stop();show(n-1,true)}}});
-box.querySelector('[data-a="prev"]').onclick=()=>{stop();show(cur-1)};box.querySelector('[data-a="next"]').onclick=()=>{stop();show(cur+1)};play.onclick=()=>timer?stop():start();show(0)}
-const product=()=>PRODUCTS.map(p=>{const t=p[lang],U=u();return `<article class="product"><div><p class="eyebrow">${U.productLabel}</p><h2>${t.t}</h2><p>${t.s}</p><div class="actions"><a class="btn" href="${p.link}" target="_blank" rel="noopener">${U.visit}</a><a class="btn line" href="project.html?id=${p.id}">${U.details}</a></div></div><ul>${t.b.map(x=>`<li>${x}</li>`).join("")}</ul></article>`}).join("");
-function header(){const page=document.body.dataset.page,h=page==="home"?"":"index.html";const links=[["about"],["impact"],["skills"],["experience"],["education"],["contact"]];
-$("#header").innerHTML=`<div class="wrap"><a class="brand" href="index.html">Junghyeon Ahn</a><nav>${links.slice(0,3).map(l=>`<a href="${h}#${l[0]}">${u()[l[0]]}</a>`).join("")}<a class="keep ${page!=="home"?"on":""}" href="projects.html">${u().projects}</a>${links.slice(3).map(l=>`<a href="${h}#${l[0]}">${u()[l[0]]}</a>`).join("")}<button id="lang" type="button" aria-label="Change language">${u().lang}</button></nav></div>`;
-$("#lang").onclick=()=>{lang=lang==="en"?"ko":"en";try{localStorage.setItem("lang",lang)}catch(e){}render()}}
-function home(){const P=PROFILE[lang],U=u();$("#main").innerHTML=`<section class="hero"><div class="wrap"><p class="eyebrow">Junghyeon Ahn</p><h1>${P.title}</h1><p class="sum">${P.summary}</p><div class="actions"><a class="btn" href="projects.html">${U.viewProjects}</a><a class="btn ghost" href="https://www.linkedin.com/in/junghyeon-ahn/" target="_blank" rel="noopener">LinkedIn</a></div></div></section>
-<section class="band" id="about"><div class="wrap about"><img class="profile" src="assets/project-images/public/profile.webp" alt="Junghyeon Ahn" width="720" height="900"><div><h2>${U.about}</h2>${P.about.map(x=>`<p>${x}</p>`).join("")}</div></div></section>
-<section class="band alt" id="impact"><div class="wrap"><h2>${U.impact}</h2><div class="impact">${IMPACT[lang].map(i=>`<div><b>${i[0]}</b><span>${i[1]}</span></div>`).join("")}</div></div></section>
-<section class="band" id="skills"><div class="wrap"><h2>${U.skills}</h2><div class="skills">${SKILLS[lang].map(s=>`<div><h3>${s[0]}</h3><ul>${s[1].map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</div></div></section>
-<section class="band" id="product"><div class="wrap">${product()}</div></section>
-<section class="band alt" id="projects"><div class="wrap"><h2>${U.featured}</h2><div class="grid">${LISTED.filter(p=>p.featured).map(card).join("")}</div><div class="center"><a class="btn line" href="projects.html">${U.viewProjects}</a></div></div></section>
-<section class="band" id="experience"><div class="wrap rows"><h2>${U.experience}</h2>${EXPERIENCE[lang].map(e=>`<article><div><h3>${e[0]}</h3><time>${e[2]}</time></div><div><p>${e[1]}</p><ul>${e[3].map(x=>`<li>${x}</li>`).join("")}</ul></div></article>`).join("")}</div></section>
-<section class="band alt" id="education"><div class="wrap rows"><h2>${U.education}</h2>${EDUCATION[lang].map(e=>`<article><div><time>${e[2]}</time></div><div><h3>${e[0]}</h3><p>${e[1]}</p></div></article>`).join("")}</div></section>
-<section class="band contact" id="contact"><div class="wrap"><h2>${U.contact}</h2><p>${P.contact}</p><div class="actions"><a class="btn" href="mailto:ro033026@gmail.com">ro033026@gmail.com</a><a class="btn ghost" href="https://www.linkedin.com/in/junghyeon-ahn/" target="_blank" rel="noopener">LinkedIn</a></div></div></section>`}
-let filter="all";function list(){const U=u(),cats=["all","automation","crm","data"];$("#main").innerHTML=`<div class="wrap page"><p class="eyebrow">${U.projects}</p><h1>${U.allTitle}</h1><p class="lead">${U.allLead}</p>${product()}<div class="sub"></div><div class="chips">${cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c===filter}">${c==="all"?U.all:U.cats[c]}</button>`).join("")}</div><div class="grid">${LISTED.filter(p=>filter==="all"||p.cat===filter).map(card).join("")}</div></div>`;document.querySelectorAll(".chips button").forEach(b=>b.onclick=()=>{filter=b.dataset.c;list()})}
-function detail(){const U=u(),id=new URLSearchParams(location.search).get("id"),p=PROJECTS.find(x=>x.id===id);if(!p){$("#main").innerHTML=`<div class="wrap page"><h1>${U.notFound}</h1><a class="more" href="projects.html">${U.back} ›</a></div>`;return}const t=p[lang];document.title=t.t+" | Junghyeon Ahn";
-$("#main").innerHTML=`<div class="wrap page"><a class="back" href="projects.html">‹ ${U.back}</a><p class="eyebrow">${t.org} · ${U.cats[p.cat]}${t.status?` · <span class="st">${t.status}</span>`:""}</p><h1>${t.t}</h1><p class="lead">${t.s}</p>${p.link?`<div class="center"><a class="btn" href="${p.link}" target="_blank" rel="noopener">${U.visit}</a></div>`:""}${p.images.length?`<div class="gallery">${p.images.map(i=>plate(i,t.t)).join("")}</div>`:""}${flowBox(p)}
-${p.demo?`<h2 class="sub">${U.demoTitle}</h2><div class="demo"><iframe src="${p.demo}?lang=${lang}" title="${esc(t.t)}"></iframe></div><p class="foot" style="background:none;padding:8px 0">${t.demoNote||U.demoNote}</p>`:""}
-<div class="detail"><div><h3>${U.problem}</h3><p>${t.p}</p></div><div><h3>${U.role}</h3><p>${t.r}</p></div><div><h3>${U.build}</h3><ul>${t.b.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><h3>${U.result}</h3><ul>${t.o.map(x=>`<li>${x}</li>`).join("")}</ul></div>${t.d?`<div class="wide"><h3>${U.key}</h3><ul>${t.d.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div><p class="tools"><b>${U.tools}</b> ${p.tools}</p></div>`;flowInit()}
-function render(){document.documentElement.lang=lang;header();({home,list,detail})[document.body.dataset.page]();$("#footer").textContent="© 2026 Junghyeon Ahn"}
-render();
+/* Interactions for the prerendered pages. Content is already in the HTML; this file only adds behaviour. */
+(()=>{const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* Language: remember the visitor's choice and send them to the same page in that language next time. */
+const lang=document.body.dataset.lang,btn=$("#lang");
+if(btn)btn.addEventListener("click",()=>{try{localStorage.setItem("lang",btn.dataset.lang)}catch(e){}});
+try{const want=localStorage.getItem("lang");if(want&&want!==lang&&btn&&!sessionStorage.getItem("langHop")){sessionStorage.setItem("langHop","1");location.replace(btn.href+location.hash)}else sessionStorage.removeItem("langHop")}catch(e){}
+
+/* Project list filter */
+const chips=$$(".chips button");
+chips.forEach(b=>b.addEventListener("click",()=>{const c=b.dataset.c;chips.forEach(x=>x.setAttribute("aria-pressed",x===b));$$("#plist .card").forEach(a=>{a.hidden=!(c==="all"||a.dataset.cat===c)})}));
+
+/* Interactive process diagram */
+const box=$(".fx");if(!box)return;
+const btns=[...box.querySelectorAll(".fx-track button")],lis=[...box.querySelectorAll(".fx-track li")],panel=box.querySelector(".fx-panel"),play=box.querySelector(".play"),n=btns.length;
+const K=JSON.parse(box.dataset.kinds||"{}"),T={play:box.dataset.play,pause:box.dataset.pause};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let cur=0,timer=null;
+const kind=li=>(li.className.match(/k-(\w)/)||[])[1]||"a";
+const show=(i,focus)=>{cur=(i+n)%n;btns.forEach((b,j)=>{b.setAttribute("aria-selected",j===cur);b.tabIndex=j===cur?0:-1;lis[j].classList.toggle("on",j===cur);lis[j].classList.toggle("done",j<cur)});
+  box.style.setProperty("--p",n>1?cur/(n-1):1);const li=lis[cur],k=kind(li);
+  panel.innerHTML=`<p class="eyebrow"><span class="kd k-${k}">${K[k]||""}</span> ${cur+1} / ${n}</p><h3>${btns[cur].querySelector(".nm").textContent}</h3>${li.querySelector(".fx-d").innerHTML}`;
+  panel.setAttribute("aria-labelledby","fx-t"+cur);if(focus)btns[cur].focus()};
+const stop=()=>{clearInterval(timer);timer=null;play.textContent=T.play;play.setAttribute("aria-pressed","false")};
+const start=()=>{if(cur===n-1)show(0);play.textContent=T.pause;play.setAttribute("aria-pressed","true");timer=setInterval(()=>{if(cur>=n-1){stop();return}show(cur+1)},reduce?3500:2200)};
+btns.forEach((b,i)=>{b.onclick=()=>{stop();show(i)};b.onkeydown=e=>{const m={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];
+  if(m){e.preventDefault();stop();show(cur+m,true)}else if(e.key==="Home"){e.preventDefault();stop();show(0,true)}else if(e.key==="End"){e.preventDefault();stop();show(n-1,true)}}});
+box.querySelector('[data-a="prev"]').onclick=()=>{stop();show(cur-1)};box.querySelector('[data-a="next"]').onclick=()=>{stop();show(cur+1)};
+play.onclick=()=>timer?stop():start();show(0);
+})();

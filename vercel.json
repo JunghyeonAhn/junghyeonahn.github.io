@@ -1,0 +1,6 @@
+{
+  "buildCommand": "node scripts/build.js",
+  "outputDirectory": "_site",
+  "installCommand": "echo skip",
+  "framework": null
+}

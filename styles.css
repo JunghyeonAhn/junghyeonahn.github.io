@@ -143,3 +143,11 @@ section.band.contact{background:var(--dark);color:#fff}
 .fx-panel{display:none}
 .plate.mini{padding:16px}}
 @media (prefers-reduced-motion:reduce){.fx-bar,.fx-track .no{transition:none}}
+/* Prerendered pages */
+a#lang{display:inline-flex;align-items:center;text-decoration:none}
+.detail h2.h3{font:600 18px/1.3 var(--font);letter-spacing:0;margin:0}
+.card[hidden]{display:none}
+.pnav{display:flex;justify-content:space-between;gap:16px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font:600 14px/1.4 var(--font)}
+.pnav a{color:var(--ink);text-decoration:none;max-width:48%}
+.pnav a:last-child{text-align:right}
+.foot a{color:inherit}
