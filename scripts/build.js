@@ -9,6 +9,7 @@ const onVercel=!!process.env.VERCEL;
 const BASE=(process.env.BASE_PATH||(onVercel?"/":CFG.basePath)).replace(/\/?$/,"/");
 const SITE=(process.env.SITE_URL||CFG.siteUrl).replace(/\/$/,"");
 const CANON=SITE+CFG.basePath.replace(/\/$/,""); // canonical always points at the primary host
+const VERIFY=(CFG.googleSiteVerification?`\n<meta name="google-site-verification" content="${CFG.googleSiteVerification}">`:"")+(CFG.bingSiteVerification?`\n<meta name="msvalidate.01" content="${CFG.bingSiteVerification}">`:"");
 const TODAY=new Date().toISOString().slice(0,10);
 const CONTACT={email:CFG.contactEmail||"",linkedin:CFG.linkedin,github:CFG.github};
 
@@ -38,7 +39,7 @@ function page({lang,rel,other,title,desc,body,pageType,ld,image}){
 <base href="${BASE}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-<meta name="author" content="Junghyeon Ahn">
+<meta name="author" content="Junghyeon Ahn">${VERIFY}
 <link rel="canonical" href="${abs(rel)}">
 <link rel="alternate" hreflang="en" href="${abs(alt.en)}">
 <link rel="alternate" hreflang="ko" href="${abs(alt.ko)}">

@@ -15,7 +15,7 @@ node scripts/build.js      # writes _site/
 
 ## Deploy
 - GitHub Pages: `.github/workflows/pages.yml` builds and publishes on every push to `main`, daily, and on demand.
-- Vercel: `vercel.json` runs the same build with `BASE_PATH=/`.
+- Vercel: `vercel.json` runs the same build with `basePath "/"`.
 
 ## Custom domain later
 1. Set `siteUrl` to `https://your-domain` and `basePath` to `/` in `site.config.json`.

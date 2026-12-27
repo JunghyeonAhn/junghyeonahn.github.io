@@ -1,7 +1,9 @@
 {
   "siteUrl": "https://junghyeonahn.github.io",
-  "basePath": "/portfolio/",
+  "basePath": "/",
   "contactEmail": "",
   "linkedin": "https://www.linkedin.com/in/junghyeon-ahn/",
-  "github": "https://github.com/JunghyeonAhn"
+  "github": "https://github.com/JunghyeonAhn",
+  "googleSiteVerification": "",
+  "bingSiteVerification": ""
 }
