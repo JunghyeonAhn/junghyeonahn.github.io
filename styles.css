@@ -198,3 +198,32 @@ a#lang{display:inline-flex;align-items:center;text-decoration:none}
 @media (max-width:1024px){.stats-g{grid-template-columns:repeat(2,1fr)}.hero-g{grid-template-columns:minmax(0,1fr) 180px;gap:32px}}
 @media (max-width:767px){.hero-g{grid-template-columns:1fr}.hero-photo{width:120px;order:-1;border-radius:24px}.feats{grid-template-columns:1fr}.stats-g b{font-size:24px}.stats-g a{padding:16px}}
 .subcase h2.h3{font:600 20px/1.3 var(--font);letter-spacing:0}
+/* Dec 27b: case detail reads top-down (result first), flow runs on its own */
+.detail2{display:grid;gap:12px;margin-top:32px}
+.detail2 section{background:var(--card);border-radius:var(--r);padding:24px 28px}
+.detail2 h2.h3{font:700 13px/1.3 var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.detail2 p{margin:0}
+.detail2 ul,.detail2 ol{margin:0;padding-left:20px}
+.detail2 li+li{margin-top:6px}
+.d-res{background:var(--canvas)!important;box-shadow:inset 0 0 0 2px var(--primary);}
+.d-res li{font:600 17px/1.5 var(--font);color:var(--ink)}
+.d-res li::marker{color:var(--primary)}
+.d-pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.d-key{background:var(--soft)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.d-key ol{counter-reset:k;list-style:none;padding:0}
+.d-key li{counter-increment:k;position:relative;padding-left:40px}
+.d-key li+li{margin-top:12px}
+.d-key li::before{content:counter(k);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 13px/1 var(--font)}
+@media (max-width:767px){.d-pr{grid-template-columns:1fr}.detail2 section{padding:20px}}
+.feats{gap:20px}
+.feat{box-shadow:inset 0 0 0 1px var(--line)}
+.feat .rank{font-style:normal;font-weight:700;color:var(--primary);margin-right:8px}
+.fx-bar{transition:none!important}
+.fx-pkt{position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:var(--primary);box-shadow:0 0 0 5px color-mix(in srgb,var(--primary) 22%,transparent)}
+.fx-track{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.fx-track.drag{cursor:grabbing}
+.fx-track li.hit .no{animation:none}
+.fx-panel{transition:opacity .2s}
+.fx-panel.swap{opacity:.25}
+@media (max-width:767px){.fx-pkt{right:auto;top:auto;bottom:-7px;left:50%;margin:0 0 0 -7px}.fx-track{touch-action:auto}}
+@media (prefers-reduced-motion:reduce){.fx-pkt{display:none}.fx-panel{transition:none}}

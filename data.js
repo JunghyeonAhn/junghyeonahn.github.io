@@ -412,3 +412,39 @@ ko:{title:"흩어진 정보를 팀이 쓰는 데이터로",lead:"수집 자체�
 rows:[["3개 리전 상세페이지","3,838개","카탈로그 광고 카피","page-pipeline"],["이관 과정 상세페이지","153개","기획 시트 문안","migration"],["강의 상세페이지","1,600개+","문자 생성기","launch-workspace"],["커뮤니티 글·댓글","약 7.2만 건","VOC 대시보드","voc"],["외부 아카데미 (일부 참여)","11곳","연사 스코어링","academy"]]}};
 Object.assign(UI.en,{work:"Case studies",moreWork:"More projects",data:"Data work",lang:"KO",open:"Read the case"});
 Object.assign(UI.ko,{work:"대표 사례",moreWork:"다른 프로젝트",data:"데이터 작업",lang:"EN",open:"사례 보기"});
+
+/* Dec 27 update: academy tracker rewritten from the latest work log (no keys, sheet IDs or tokens), listed again. */
+(()=>{const A=PROJECTS.find(p=>p.id==="academy");
+A.tools="Python · Selenium · Gemini API · Google Apps Script · Slack API";
+A.en={org:"Coloso",t:"Weekly instructor tracker for 11 academies",s:"Replaced the planning team's weekly manual check of 11 academy sites with automatic collection and a weekly summary of what changed.",
+p:"Every Thursday, the planning team opened 11 outside academies (8 Naver Cafe boards, 3 websites) one by one and recorded each instructor's classes, breaks, level and social follower counts. That meant about 740 instructors a week.",
+r:"Built and run the pipeline: collection monitoring, loading into sheets, status rules, the planning-sheet sync, the weekly Slack summary and follower collection.",
+b:["Gemini reads timetable images on the 8 cafe boards; the 3 websites are parsed from HTML","A monitor wraps the existing scrapers without changing them, rechecks posts that were missed and retries failed sends","Status per instructor: active, new, on break, returning, moved academy, likely left","Planning-sheet columns (last update, full or open, schedule) filled automatically; columns are found by their header, and the source sheet is read-only","Weekly Slack summary every Thursday at 5 p.m.; collection errors go only to me","Level, style, social links and X, Instagram and YouTube follower counts for new instructors"],
+o:["98.8–99.9% of found posts collected each week across about 740 instructors","The weekly manual check became an automatic collection and a summary of changes"],
+d:["The same image was read differently week to week, so the output format is fixed, unchanged images are not re-read, and changed ones are read up to three times by majority vote. If readings still disagree, the previous value stays and the case is logged.","Day order, wording and small time shifts are not treated as changes, and only the net change over the week is reported.","Moves between academies are matched per person; holding two academies is watched for 8 weeks before a move is confirmed.","Flagging an existing instructor as new was treated as the worst error, so candidates are checked against every sheet the team keeps."]};
+A.ko={org:"콜로소",t:"외부 아카데미 강사 현황 주간 자동화",s:"기획팀이 매주 아카데미 11곳을 직접 돌며 적던 강사 정보를 자동으로 수집하고, 바뀐 것만 주간 요약으로 보냅니다.",
+p:"기획팀이 매주 목요일 외부 아카데미 11곳(네이버 카페 8곳, 자체 사이트 3곳)에 하나씩 들어가 강사별 강의, 휴강, 난이도, SNS 팔로워 수를 기록했습니다. 대상 강사는 매주 약 740명이었습니다.",
+r:"수집 모니터, 시트 적재와 상태 판정, 관리 시트 동기화, 주간 슬랙 요약, 팔로워 수집까지 파이프라인을 구축하고 운영합니다.",
+b:["카페 8곳은 게시글 시간표 이미지를 Gemini가 읽고, 사이트 3곳은 HTML을 직접 파싱","기존 수집기는 고치지 않고 바깥에서 감싸는 모니터로 빠진 글을 다시 확인하고 전송 실패를 재시도","강사별 상태 판정: 운영 중, 신규, 휴강, 복귀, 학원 이적, 퇴사 추정","관리 시트의 업데이트 일자·대기불가·스케줄 열을 자동 기입(열은 제목으로 찾고, 원본 시트는 읽기만)","매주 목요일 17시 슬랙 요약, 수집 오류는 본인에게만 따로 알림","신규 강사의 난이도·스타일·SNS 주소와 X·인스타그램·유튜브 팔로워 수 수집"],
+o:["강사 약 740명 기준 주별 수집률 98.8~99.9%","매주 하던 수기 확인을 자동 수집과 변동 요약으로 전환"],
+d:["같은 이미지를 매주 다르게 읽는 문제가 있어, 출력 형식을 고정하고 그대로인 이미지는 다시 읽지 않게 했습니다. 바뀐 이미지만 최대 3번 읽어 다수결로 정하고, 끝까지 엇갈리면 이전 값을 유지한 채 기록으로 남깁니다.","요일 순서, 같은 뜻의 다른 표현, 작은 시간 조정은 변동으로 보지 않고, 한 주 동안의 최종 변화만 보냅니다.","학원 이적은 강사 단위로 비교하고, 두 곳을 겸임하면 8주 동안 지켜본 뒤 이적으로 확정합니다.","이미 있는 강사를 신규로 잘못 잡는 것을 가장 큰 오류로 보고, 팀이 관리하는 모든 시트와 대조합니다."]};
+A.en.m=["~740","instructors collected every week"];A.ko.m=["약 740명","매주 자동으로 수집하는 강사"];
+FLOWS.academy=[
+["a","Selenium","Collect 11 academies","8 cafe boards and 3 websites, with missed posts rechecked at the end.","11곳 수집","카페 8곳과 사이트 3곳을 돌고, 빠진 글은 끝에 다시 확인합니다."],
+["a","Gemini","Read timetables","Images become class, day, time and status; changed images are read up to 3 times.","시간표 판독","이미지를 반·요일·시간·상태로 읽고, 바뀐 이미지는 최대 3번 대조합니다."],
+["a","Apps Script","Load and judge status","One row per instructor; active, new, on break, moved or likely left.","적재·상태 판정","강사별 행을 갱신하고 운영 중·신규·휴강·이적·퇴사 추정을 판정합니다."],
+["c","","Filter noise","Day order, wording and small time shifts are not counted as changes.","노이즈 거르기","요일 순서, 표현 차이, 작은 시간 조정은 변동으로 보지 않습니다."],
+["a","Apps Script","Fill team sheets","Planning-sheet columns, new-instructor level and style, follower counts.","팀 시트 기입","관리 시트 열, 신규 강사 난이도·스타일, 팔로워 수를 채웁니다."],
+["o","Slack","Weekly summary","Thursday 5 p.m.: net changes for the team, errors only to me.","주간 요약","목요일 17시, 팀에는 최종 변동만, 오류는 본인에게만 보냅니다."]];
+COLLECT.en.rows[4]=["Outside academies","11 sites, ~740 instructors","Planning team's weekly instructor status","academy"];
+COLLECT.ko.rows[4]=["외부 아카데미","11곳, 강사 약 740명","기획팀 주간 강사 현황","academy"];
+COLLECT.en.title="Where the collected data went";COLLECT.ko.title="모은 데이터는 어디에 쓰였나";
+COLLECT.en.lead="Each collection job fed a specific piece of work. The table shows what was collected and who used it.";
+COLLECT.ko.lead="수집은 모두 정해진 업무를 위해 했습니다. 무엇을 모았고 어디에 쓰였는지 한 표로 정리했습니다.";
+const i=PROJECT_ORDER.indexOf("crm-report")+1;PROJECT_ORDER.splice(i,0,"academy");
+LISTED.splice(0,LISTED.length,...PROJECT_ORDER.map(id=>PROJECTS.find(p=>p.id===id)));
+LISTED.forEach((p,k)=>{p.rank=k+1;p.featured=k<4?1:0});
+UNLISTED.splice(UNLISTED.indexOf(A),1);
+Object.assign(UI.en,{flowHint:"It runs on its own. Tap a step to stop and look closer."});
+Object.assign(UI.ko,{flowHint:"단계가 차례로 흘러갑니다. 궁금한 단계를 누르면 멈춰서 볼 수 있어요."});
+})();
