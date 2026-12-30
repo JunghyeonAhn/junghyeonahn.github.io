@@ -4,7 +4,8 @@ Static portfolio site. Content lives in `data.js`; `scripts/build.js` prerenders
 
 ## Edit content
 - Projects, numbers, order, flows: `data.js`
-- Interactions (process diagram, filters, language memory): `site.js`
+- Page order and layout (what comes first, what sits inside what): `scripts/render.js`
+- Interactions (process diagram, filters, mockup on phones, language memory): `site.js`
 - Styles: `styles.css`
 - Site address and contact links: `site.config.json`
 

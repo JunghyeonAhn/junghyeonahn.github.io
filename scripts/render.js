@@ -1,51 +1,162 @@
 /* Page templates used at build time. Each function returns an HTML string.
-   Runs in the same context as data.js (UI, PROFILE, IMPACT, SKILLS, EXPERIENCE, EDUCATION, PROJECTS, LISTED, PRODUCTS, FLOWS). */
+   Runs in the same context as data.js (UI, PROFILE, SKILLS, EXPERIENCE, EDUCATION, PROJECTS, LISTED, PRODUCTS, FLOWS, COLLECT).
+   All wording lives in data.js. This file only decides where each piece goes.
+
+   Home:  who and where (hero) > four case studies > career with its projects > products > skills > education > contact
+   List:  case studies > other projects > products > what the collected data was used for > contact
+   Case:  result, problem, role and tools in one panel > how it works > mockup or screenshots > details > next case > contact */
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pre=l=>l==="en"?"en/":"";
 const home=l=>pre(l)||"./";
 const projUrl=(l,id)=>`${pre(l)}projects/${id}/`;
 const listUrl=l=>`${pre(l)}projects/`;
+const ext=' target="_blank" rel="noopener"';
+const lis=a=>a.map(x=>`<li>${esc(x)}</li>`).join("");
 
+/* Labels that only exist because of the layout. Everything else comes from UI in data.js. */
+const LABEL={ko:{products:"직접 만든 제품",courses:"교육·수료·수상"},en:{products:"Personal products",courses:"Courses and awards"}};
+
+/* ---------- small pieces ---------- */
 function steps(p,l){const F=FLOWS[p.id];if(F)return F.map(x=>({k:x[0],tool:x[1],t:l==="ko"?x[4]:x[2],d:l==="ko"?x[5]:x[3]}));return p.flow?p.flow[l].map(t=>({k:"a",tool:"",t,d:""})):[]}
-const plate=(src,alt)=>src?`<div class="plate"><img src="assets/project-images/${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async"></div>`:`<div class="plate noimg"><span>${esc(alt)}</span></div>`;
-function mini(p,l){const S=steps(p,l);return S.length?`<div class="plate mini" aria-hidden="true"><b>${esc(p[l].t)}</b><span class="chain">${S.slice(0,5).map(x=>`<i class="k-${x.k}">${esc(x.t)}</i>`).join("")}</span></div>`:""}
-function metric(t){return t.m?`<p class="metric"><b>${esc(t.m[0])}</b><span>${esc(t.m[1])}</span></p>`:""}
-function card(p,l){const t=p[l],U=UI[l],img=p.cover||p.images[0];return `<a class="card" data-cat="${p.cat}" href="${projUrl(l,p.id)}">${img?plate(img,t.t):(mini(p,l)||plate(null,t.t))}<div class="txt"><small>${p.rank?`<em class="rank">${String(p.rank).padStart(2,"0")}</em>`:""}${esc(t.org)} · ${U.cats[p.cat]}${t.status?` · <span class="st">${esc(t.status)}</span>`:""}</small>${metric(t)}<h3>${esc(t.t)}</h3><p>${esc(t.s)}</p><span class="more">${U.details} ›</span></div></a>`}
-function feat(p,l){const t=p[l],U=UI[l],img=p.cover||p.images[0];return `<a class="feat" href="${projUrl(l,p.id)}"><div class="feat-v">${img?plate(img,t.t):(mini(p,l)||plate(null,t.t))}</div><div class="feat-t"><small><em class="rank">${String(p.rank).padStart(2,"0")}</em>${esc(t.org)} · ${U.cats[p.cat]}</small>${metric(t)}<h3>${esc(t.t)}</h3><p>${esc(t.s)}</p><p class="tags">${esc(p.tools)}</p><span class="more">${U.open} ›</span></div></a>`}
-function product(l){const U=UI[l];return PRODUCTS.map(p=>{const t=p[l];return `<article class="product"><div><p class="eyebrow">${U.productLabel}</p><h2>${esc(t.t)}</h2><p>${esc(t.s)}</p><div class="actions"><a class="btn" href="${p.link}" target="_blank" rel="noopener">${U.visit}</a><a class="btn line" href="${projUrl(l,p.id)}">${U.details}</a></div></div><ul>${t.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></article>`}).join("")}
+const picture=(src,alt)=>`<img src="assets/project-images/${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
+const metric=t=>t.m?`<p class="metric"><b>${esc(t.m[0])}</b> <span>${esc(t.m[1])}</span></p>`:"";
+const chain=(p,l)=>`<p class="chain" aria-hidden="true">${steps(p,l).slice(0,5).map(x=>`<i class="k-${x.k}">${esc(x.t)}</i>`).join("")}</p>`;
+const origin=(p,l)=>{const t=p[l];return `<small>${p.rank?`<em class="rank">${String(p.rank).padStart(2,"0")}</em>`:""}${esc(t.org)} · ${UI[l].cats[p.cat]}${t.status?` · <span class="st">${esc(t.status)}</span>`:""}</small>`};
 
-function header(l,page,other){const U=UI[l],h=home(l),secs=[["work",U.work],["experience",U.experience],["more",U.moreWork],["skills",U.skills],["contact",U.contact]];
-return `<header class="head"><div class="wrap"><a class="brand" href="${h}">${l==="ko"?"안정현":"Junghyeon Ahn"}</a><nav>${secs.map(s=>`<a href="${h}#${s[0]}">${s[1]}</a>`).join("")}<a class="keep ${page!=="home"?"on":""}" href="${listUrl(l)}">${U.projects}</a><a id="lang" class="langbtn" hreflang="${l==="en"?"ko":"en"}" lang="${l==="en"?"ko":"en"}" href="${other}" data-lang="${l==="en"?"ko":"en"}">${U.lang}</a></nav></div></header>`}
+/* Every way to reach me, in the order a recruiter needs them. The first one is the red button.
+   Resume and email appear here on every page as soon as they are set in site.config.json. */
+function contactLinks(l){
+  return [CONTACT.resume&&[CONTACT.resume,l==="ko"?"이력서 PDF":"Resume PDF",ext],
+    CONTACT.email&&["mailto:"+CONTACT.email,CONTACT.email,""],
+    [CONTACT.linkedin,"LinkedIn",ext],
+    [CONTACT.github,"GitHub",ext]]
+    .filter(Boolean).map((x,i)=>`<a class="btn${i?" line":""}" href="${esc(x[0])}"${x[2]}>${esc(x[1])}</a>`).join("");
+}
+const contactBand=l=>`<section class="band contact" id="contact"><div class="wrap"><h2>${UI[l].contact}</h2><p>${esc(PROFILE[l].contact)}</p><div class="actions">${contactLinks(l)}</div></div></section>`;
 
-function homeBody(l){const P=PROFILE[l],U=UI[l],C=COLLECT[l],byId=id=>PROJECTS.find(p=>p.id===id);
-const rest=LISTED.filter(p=>!p.featured).slice(0,6);
-return `<section class="hero"><div class="wrap hero-g"><div><p class="eyebrow">${l==="ko"?"안정현 · Junghyeon Ahn":"Junghyeon Ahn · 안정현"}</p><h1>${esc(P.title)}</h1><p class="sum">${esc(P.summary)}</p>
-<ul class="proof">${PROOF[l].map(x=>`<li><a href="${projUrl(l,x[0])}">${esc(x[1])}</a></li>`).join("")}</ul>
-<div class="actions"><a class="btn" href="${h(l)}#work">${U.work}</a><a class="btn ghost" href="${CONTACT.linkedin}" target="_blank" rel="noopener">LinkedIn</a>${CONTACT.resume?`<a class="btn ghost" href="${CONTACT.resume}" target="_blank" rel="noopener">${l==="ko"?"이력서 PDF":"Resume PDF"}</a>`:""}</div></div>
-<img class="hero-photo" src="assets/project-images/public/profile.webp" alt="${l==="ko"?"안정현 프로필 사진":"Portrait of Junghyeon Ahn"}" width="720" height="900"></div></section>
-<section class="stats" aria-label="${U.impact}"><div class="wrap stats-g">${STATS[l].map(x=>`<a href="${projUrl(l,x[0])}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></a>`).join("")}</div></section>
-<section class="band" id="work"><div class="wrap"><h2>${U.work}</h2><div class="feats">${LISTED.filter(p=>p.featured).map(p=>feat(p,l)).join("")}</div></div></section>
-<section class="band alt" id="experience"><div class="wrap rows"><h2>${U.experience}</h2><div class="intro">${P.about.map(x=>`<p>${esc(x)}</p>`).join("")}</div>${EXPERIENCE[l].map(e=>`<article><div><h3>${esc(e[0])}</h3><time>${esc(e[2])}</time></div><div><p>${esc(e[1])}</p><ul>${e[3].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></article>`).join("")}</div></section>
-<section class="band" id="more"><div class="wrap"><h2>${U.moreWork}</h2><div class="grid">${rest.map(p=>card(p,l)).join("")}</div><div class="center"><a class="btn line" href="${listUrl(l)}">${U.viewProjects}</a></div></div></section>
-<section class="band alt" id="data"><div class="wrap"><h2>${esc(C.title)}</h2><p class="lead">${esc(C.lead)}</p><div class="tbl"><table><thead><tr>${C.head.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${C.rows.map(r=>{const p=byId(r[3]);return `<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${p?`<a href="${projUrl(l,p.id)}">${esc(p[l].t.split(":")[0])}</a>`:""}</td></tr>`}).join("")}</tbody></table></div></div></section>
-<section class="band" id="product"><div class="wrap">${product(l)}</div></section>
-<section class="band alt" id="skills"><div class="wrap"><h2>${U.skills}</h2><div class="skills">${SKILLS[l].map(s=>`<div><h3>${esc(s[0])}</h3><ul>${s[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}</div></div></section>
-<section class="band" id="education"><div class="wrap rows"><h2>${U.education}</h2>${EDUCATION[l].map(e=>`<article><div><time>${esc(e[2])}</time></div><div><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p></div></article>`).join("")}</div></section>
-<section class="band contact" id="contact"><div class="wrap"><h2>${U.contact}</h2><p>${esc(P.contact)}</p><div class="actions">${CONTACT.email?`<a class="btn" href="mailto:${CONTACT.email}">${CONTACT.email}</a>`:""}<a class="btn ghost" href="${CONTACT.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a class="btn ghost" href="${CONTACT.github}" target="_blank" rel="noopener">GitHub</a>${CONTACT.resume?`<a class="btn ghost" href="${CONTACT.resume}" target="_blank" rel="noopener">${l==="ko"?"이력서 PDF":"Resume PDF"}</a>`:""}</div></div></section>`}
-const h=home;
+/* ---------- header ---------- */
+/* "keep" marks the links that stay on phones. English labels are longer, so one fewer fits. */
+function header(l,page,other,self){
+  const U=UI[l],h=home(l),links=[
+    [h+"#work",U.work,""],
+    [h+"#experience",U.experience,l==="ko"?"keep":""],
+    [listUrl(l),U.projects,"keep"+(page==="home"?"":" on")],
+    [h+"#skills",U.skills,""],
+    [self+"#contact",U.contact,"keep"]];
+  const to=l==="en"?"ko":"en";
+  return `<header class="head"><div class="wrap"><a class="brand" href="${h}">${l==="ko"?"안정현":"Junghyeon Ahn"}</a><nav>${links.map(x=>`<a${x[2]?` class="${x[2]}"`:""} href="${x[0]}">${x[1]}</a>`).join("")}<a id="lang" class="keep" hreflang="${to}" lang="${to}" href="${other}" data-lang="${to}">${U.lang}</a></nav></div></header>`;
+}
 
-function listBody(l){const U=UI[l],cats=["all","automation","crm","data"];return `<div class="wrap page"><p class="eyebrow">${U.projects}</p><h1>${U.allTitle}</h1><p class="lead">${U.allLead}</p>${product(l)}<div class="sub"></div><div class="chips" role="group">${cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c==="all"}">${c==="all"?U.all:U.cats[c]}</button>`).join("")}</div><div class="grid" id="plist">${LISTED.map(p=>card(p,l)).join("")}</div></div>`}
+/* ---------- home ---------- */
+function hero(l){
+  const P=PROFILE[l],ko=l==="ko";
+  return `<section class="hero"><div class="wrap hero-g">
+<div class="hero-t"><p class="eyebrow">${ko?"안정현 · Junghyeon Ahn":"Junghyeon Ahn · 안정현"}</p><h1>${esc(P.title)}</h1><p class="sum">${esc(P.summary)}</p></div>
+<div class="idc"><img class="hero-photo" src="assets/project-images/public/profile.webp" alt="${ko?"안정현 프로필 사진":"Portrait of Junghyeon Ahn"}" width="720" height="900"><ol class="now">${EXPERIENCE[l].slice(0,2).map(e=>`<li><time>${esc(e[2])}</time><b>${esc(e[0])}</b><span>${esc(e[1])}</span></li>`).join("")}</ol></div>
+<div class="actions">${contactLinks(l)}</div>
+</div></section>`;
+}
 
-function flowBox(p,l){const S=steps(p,l),U=UI[l];if(!S.length)return "";const kinds=[...new Set(S.map(x=>x.k))],f=S[0];
-return `<section class="fx" style="--n:${S.length}" data-kinds='${esc(JSON.stringify(U.kinds))}'><div class="fx-head"><h2>${U.flowTitle}</h2></div><p class="fx-hint">${U.flowHint}</p><ul class="fx-legend">${kinds.map(k=>`<li class="k-${k}">${U.kinds[k]}</li>`).join("")}</ul>
-<ol class="fx-track" role="tablist">${S.map((x,i)=>`<li class="k-${x.k}${i===0?" on":""}"><button type="button" role="tab" id="fx-t${i}" aria-controls="fx-panel" aria-selected="${i===0}" tabindex="${i===0?0:-1}"><span class="no">${i+1}</span><span class="nm">${esc(x.t)}</span></button><div class="fx-d"><p>${esc(x.d)}</p>${x.tool?`<span class="tool">${esc(x.tool)}</span>`:""}</div></li>`).join("")}<span class="fx-bar" aria-hidden="true"><i class="fx-pkt"></i></span></ol>
-<div class="fx-panel" id="fx-panel" role="tabpanel" aria-live="polite" aria-labelledby="fx-t0"><p class="eyebrow"><span class="kd k-${f.k}">${U.kinds[f.k]}</span> 1 / ${S.length}</p><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p>${f.tool?`<span class="tool">${esc(f.tool)}</span>`:""}</div></section>`}
+/* One lead case with its picture, three beside it. All four fit on one desktop screen. */
+function cases(l){
+  const U=UI[l],[a,...rest]=LISTED.filter(p=>p.featured),img=a.cover||a.images[0],t=a[l];
+  return `<section class="band" id="work"><div class="wrap"><h2>${U.work}</h2><div class="cases">
+<a class="case-a" href="${projUrl(l,a.id)}"><div class="case-t">${origin(a,l)}${metric(t)}<h3>${esc(t.t)}</h3><p>${esc(t.s)}</p><p class="tags">${esc(a.tools)}</p><span class="more">${U.open} ›</span></div>${img?`<div class="shot">${picture(img,t.t)}</div>`:""}</a>
+${rest.map(p=>`<a class="case-b" href="${projUrl(l,p.id)}">${metric(p[l])}<div class="case-t">${origin(p,l)}<h3>${esc(p[l].t)}</h3><p>${esc(p[l].s)}</p>${chain(p,l)}<p class="tags">${esc(p.tools)}</p></div></a>`).join("\n")}
+</div></div></section>`;
+}
 
-function detailBody(p,l){const U=UI[l],t=p[l];return `<div class="wrap page"><a class="back" href="${listUrl(l)}">‹ ${U.back}</a><p class="eyebrow">${esc(t.org)} · ${U.cats[p.cat]}${t.status?` · <span class="st">${esc(t.status)}</span>`:""}</p><h1>${esc(t.t)}</h1><p class="lead">${esc(t.s)}</p>${metric(t)}${p.link?`<div class="center"><a class="btn" href="${p.link}" target="_blank" rel="noopener">${U.visit}</a></div>`:""}${p.images.length?`<div class="gallery">${p.images.map(i=>plate(i,t.t)).join("")}</div>`:""}${flowBox(p,l)}
-${p.demo?`<h2 class="sub">${U.demoTitle}</h2><div class="demo"><iframe src="${p.demo}?lang=${l}" title="${esc(t.t)}" loading="lazy"></iframe></div><p class="foot" style="background:none;padding:8px 0;border:0">${esc(t.demoNote||U.demoNote)}</p>`:""}
-<div class="detail2"><section class="d-res"><h2 class="h3">${U.result}</h2><ul>${t.o.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section><div class="d-pr"><section><h2 class="h3">${U.problem}</h2><p>${esc(t.p)}</p></section><section><h2 class="h3">${U.role}</h2><p>${esc(t.r)}</p></section></div><section class="d-build"><h2 class="h3">${U.build}</h2><ul>${t.b.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></section>${t.d?`<section class="d-key"><h2 class="h3">${U.key}</h2><ol>${t.d.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></section>`:""}</div>${t.sub?`<a class="subcase" href="${projUrl(l,t.sub.id)}"><small>${l==="ko"?"하위 사례":"Sub-case"}</small><h2 class="h3">${esc(t.sub.t)}</h2><p>${esc(t.sub.s)}</p><span class="more">${U.open} ›</span></a>`:""}<p class="tools"><b>${U.tools}</b> ${esc(p.tools)}</p>${nav(p,l)}</div>`}
+/* Career: the two marketing roles in full with the projects done there, older roles as one line that opens.
+   The LG course ran between the two roles, so it gets a line on the timeline as well as its place under education. */
+function career(l){
+  const U=UI[l],E=EXPERIENCE[l],at=(e,p)=>e[0].startsWith(p[l].org);
+  const course=EDUCATION[l].find(e=>/^LG/.test(e[0])),award=EDUCATION[l].find(e=>course&&e[1]===course[0]);
+  const between=course?`<a class="job-mid" href="${projUrl(l,"lg-thinq")}"><h3>${esc(course[0])}</h3><span>${esc(award?award[0]:course[1])}</span><time>${esc(course[2])}</time></a>`:"";
+  const job=e=>{const own=LISTED.filter(p=>at(e,p)),rest=own.filter(p=>!p.featured);
+    return `<article class="job"><div class="job-h"><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p><time>${esc(e[2])}</time></div><div class="job-b"><ul>${lis(e[3])}</ul>${rest.length?`<h4>${rest.length<own.length?U.moreWork:U.projects}</h4><ul class="plinks">${rest.map(p=>`<li><a href="${projUrl(l,p.id)}"><b>${esc(p[l].t)}</b><span><em>${esc(p[l].m[0])}</em> ${esc(p[l].m[1])}</span></a></li>`).join("")}</ul>`:""}</div></article>`};
+  const old=e=>`<details class="job-old"><summary><h3>${esc(e[0])}</h3><span>${esc(e[1])}</span><time>${esc(e[2])}</time></summary><ul>${lis(e[3])}</ul></details>`;
+  return `<section class="band alt" id="experience"><div class="wrap"><h2>${U.experience}</h2><div class="intro">${PROFILE[l].about.map(x=>`<p>${esc(x)}</p>`).join("")}</div>
+${job(E[0])}
+${between}
+${job(E[1])}
+${E.slice(2).map(old).join("\n")}
+<div class="center" id="more"><a class="btn line" href="${listUrl(l)}">${U.viewProjects}</a></div></div></section>`;
+}
 
-function nav(p,l){const all=[...LISTED,...PRODUCTS],i=all.indexOf(p),U=UI[l];if(i<0)return "";const a=all[i-1],b=all[i+1];
-return `<nav class="pnav" aria-label="${U.projects}">${a?`<a href="${projUrl(l,a.id)}">‹ ${esc(a[l].t)}</a>`:"<span></span>"}${b?`<a href="${projUrl(l,b.id)}">${esc(b[l].t)} ›</a>`:""}</nav>`}
+const products=l=>{const U=UI[l];return `<div class="prods">${PRODUCTS.map(p=>{const t=p[l];return `<article class="prod"><h3>${esc(t.t)}</h3><p>${esc(t.s)}</p><ul>${lis(t.b)}</ul><div class="actions"><a class="btn line" href="${projUrl(l,p.id)}">${U.details}</a><a class="btn line" href="${p.link}"${ext}>${U.visit}</a></div></article>`}).join("")}</div>`};
+
+/* The degree comes first, courses and awards follow. The LG award links to the project that won it. */
+function education(l){
+  const U=UI[l],E=EDUCATION[l],isDegree=e=>/대학교|University/.test(e[1]),lg=PROJECTS.find(p=>p.id==="lg-thinq");
+  const name=(e,i)=>i===0&&lg?`<a href="${projUrl(l,lg.id)}">${esc(e[0])}</a>`:esc(e[0]);
+  return `<section class="band" id="education"><div class="wrap"><h2>${U.education}</h2>
+${E.filter(isDegree).map(e=>`<div class="edu"><time>${esc(e[2])}</time><div><h3>${esc(e[0])}</h3><p>${esc(e[1])}</p></div></div>`).join("")}
+<div class="edu"><h3 class="edu-l">${LABEL[l].courses}</h3><ul class="certs">${E.filter(e=>!isDegree(e)).map((e,i)=>`<li><b>${name(e,i)}</b><span>${esc(e[1])}</span><time>${esc(e[2])}</time></li>`).join("")}</ul></div></div></section>`;
+}
+
+function homeBody(l){
+  const U=UI[l];
+  return `${hero(l)}
+${cases(l)}
+${career(l)}
+<section class="band" id="product"><div class="wrap"><h2>${LABEL[l].products}</h2>${products(l)}</div></section>
+<section class="band alt" id="skills"><div class="wrap"><h2>${U.skills}</h2><dl class="skl">${SKILLS[l].map(s=>`<div><dt>${esc(s[0])}</dt><dd><ul>${lis(s[1])}</ul></dd></div>`).join("")}</dl></div></section>
+${education(l)}
+${contactBand(l)}`;
+}
+
+/* ---------- project list ---------- */
+const row=(p,l)=>{const t=p[l];return `<li class="prow" data-cat="${p.cat}"><a href="${projUrl(l,p.id)}">${metric(t)}<div class="prow-t"><h3>${esc(t.t)}</h3><p>${esc(t.s)}</p></div>${origin(p,l)}</a></li>`};
+
+function dataTable(l){
+  const C=COLLECT[l],cell=(i,x)=>`<td data-h="${esc(C.head[i])}">${x}</td>`;
+  return `<section class="pgroup" id="data"><h2>${esc(C.title)}</h2><p class="lead">${esc(C.lead)}</p><div class="tbl"><table><thead><tr>${C.head.map(x=>`<th scope="col">${esc(x)}</th>`).join("")}</tr></thead><tbody>${C.rows.map(r=>{const p=PROJECTS.find(p=>p.id===r[3]);
+    return `<tr><th scope="row">${esc(r[0])}</th>${cell(1,esc(r[1]))}${cell(2,esc(r[2]))}${cell(3,p?`<a href="${projUrl(l,p.id)}">${esc(p[l].t.split(":")[0])}</a>`:"")}</tr>`}).join("")}</tbody></table></div></section>`;
+}
+
+function listBody(l){
+  const U=UI[l],cats=["all","automation","crm","data"],group=(title,ps)=>`<section class="pgroup"><h2>${title}</h2><ul class="prows">${ps.map(p=>row(p,l)).join("\n")}</ul></section>`;
+  return `<div class="wrap page"><h1>${U.allTitle}</h1><p class="lead">${U.allLead}</p>
+<div class="chips" role="group">${cats.map(c=>`<button type="button" data-c="${c}" aria-pressed="${c==="all"}">${c==="all"?U.all:U.cats[c]}</button>`).join("")}</div>
+<div id="plist">${group(U.work,LISTED.filter(p=>p.featured)).replace('class="pgroup"','class="pgroup top"')}
+${group(U.moreWork,LISTED.filter(p=>!p.featured))}</div>
+<section class="pgroup" id="product"><h2>${LABEL[l].products}</h2>${products(l)}</section>
+${dataTable(l)}</div>
+${contactBand(l)}`;
+}
+
+/* ---------- case page ---------- */
+/* Every step shows its text at once; site.js only moves a pulse along the line. */
+function flowBox(p,l){
+  const S=steps(p,l),U=UI[l];if(!S.length)return "";
+  const kinds=[...new Set(S.map(x=>x.k))];
+  return `<section class="fx" style="--n:${S.length}"><h2>${U.flowTitle}</h2><p class="fx-hint">${U.flowHint}</p><ul class="fx-legend">${kinds.map(k=>`<li class="k-${k}">${U.kinds[k]}</li>`).join("")}</ul>
+<ol class="fx-track">${S.map((x,i)=>`<li class="k-${x.k}${i===0?" on":""}"><button type="button"${i===0?' aria-current="step"':""}><span class="no">${i+1}</span><span class="nm">${esc(x.t)}</span></button><div class="fx-d"><p>${esc(x.d)}</p>${x.tool?`<span class="tool">${esc(x.tool)}</span>`:""}</div></li>`).join("")}<li class="fx-bar" aria-hidden="true"><i class="fx-pkt"></i></li></ol></section>`;
+}
+
+/* The mockup is a full page in a frame, so phones start with it closed (site.js) and open it at its full height. */
+const demo=(p,l)=>p.demo?`<details class="demo-d" open><summary><h2>${UI[l].demoTitle}</h2></summary><div class="demo"><iframe src="${p.demo}?lang=${l}" title="${esc(p[l].t)}" loading="lazy"></iframe></div><p class="note">${esc(p[l].demoNote||UI[l].demoNote)}</p></details>`:"";
+
+function nav(p,l){
+  const all=[...LISTED,...PRODUCTS],i=all.indexOf(p);if(i<0)return "";
+  const a=all[i-1],b=all[i+1];
+  return `<nav class="pnav" aria-label="${UI[l].projects}">${a?`<a class="pv" href="${projUrl(l,a.id)}">‹ ${esc(a[l].t)}</a>`:""}${b?`<a class="nx" href="${projUrl(l,b.id)}">${esc(b[l].t)} ›</a>`:""}</nav>`;
+}
+
+function detailBody(p,l){
+  const U=UI[l],t=p[l];
+  return `<div class="wrap page case"><a class="back" href="${listUrl(l)}">‹ ${U.back}</a>
+<p class="eyebrow">${esc(t.org)} · ${U.cats[p.cat]}${t.status?` · <span class="st">${esc(t.status)}</span>`:""}</p><h1>${esc(t.t)}</h1><p class="lead">${esc(t.s)}</p>
+<div class="brief"><section class="br-r"><h2>${U.result}</h2>${metric(t)}<ul>${lis(t.o)}</ul></section>
+<div class="br-f"><section><h2>${U.problem}</h2><p>${esc(t.p)}</p></section><section><h2>${U.role}</h2><p>${esc(t.r)}</p></section><section><h2>${U.tools}</h2><p>${esc(p.tools)}</p></section></div></div>
+${p.link?`<div class="center"><a class="btn" href="${p.link}"${ext}>${U.visit}</a></div>`:""}
+${flowBox(p,l)}
+${demo(p,l)}
+${p.images.length?`<div class="gallery">${p.images.map(i=>`<div class="plate">${picture(i,t.t)}</div>`).join("")}</div>`:""}
+<div class="deep"><section><h2>${U.build}</h2><ul>${lis(t.b)}</ul></section>${t.d?`<section><h2>${U.key}</h2><ol>${lis(t.d)}</ol></section>`:""}</div>
+${t.sub?`<a class="subcase" href="${projUrl(l,t.sub.id)}"><small>${l==="ko"?"하위 사례":"Sub-case"}</small><h2>${esc(t.sub.t)}</h2><p>${esc(t.sub.s)}</p><span class="more">${U.open} ›</span></a>`:""}
+${nav(p,l)}</div>
+${contactBand(l)}`;
+}
 
 module.exports={esc,pre,projUrl,listUrl,steps,header,homeBody,listBody,detailBody};

@@ -60,7 +60,7 @@ function page({lang,rel,other,title,desc,body,pageType,ld,image}){
 <script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@graph":ld}).replace(/</g,"\\u003c")}</script>
 </head>
 <body data-page="${pageType}" data-lang="${lang}">
-${R.header(lang,pageType,other)}
+${R.header(lang,pageType,other,rel.replace(/index\.html$/,"")||"./")}
 <main id="main">${body}</main>
 <footer class="foot"><div class="wrap">© ${new Date().getFullYear()} Junghyeon Ahn</div></footer>
 <script src="site.js" defer></script>
