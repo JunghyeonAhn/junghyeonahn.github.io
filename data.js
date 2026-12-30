@@ -365,7 +365,7 @@ const M={
 "x-migration":["7,990","targeting rules migrated by the deadline","마감 안에 이관한 타게팅"],
 "launch-workspace":["174","reports built by 9 teammates","팀원 9명이 만든 리포트"],
 "page-pipeline":["3,838","course pages turned into LLM-ready data","LLM용으로 정제한 강의 페이지"],
-"voc":["72K","community posts analysed daily","매일 분석하는 커뮤니티 글"],
+"voc":["72K","community posts analysed to date","누적 분석한 커뮤니티 글"],
 "crm-dashboard":["3 regions","KR, JP and GL campaigns on one screen","KR·JP·GL 캠페인을 한 화면에"],
 "meta-x":["410","high performers picked from 3,130 creatives","3,130개 중 고른 고성과 소재"],
 "solapi":["< 1 min","from sign-up to KakaoTalk message","신청 후 알림톡 도착까지"],
