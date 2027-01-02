@@ -10,7 +10,9 @@ const BASE=(process.env.BASE_PATH||(onVercel?"/":CFG.basePath)).replace(/\/?$/,"
 const SITE=(process.env.SITE_URL||CFG.siteUrl).replace(/\/$/,"");
 const CANON=SITE+CFG.basePath.replace(/\/$/,""); // canonical always points at the primary host
 const VERIFY=(CFG.googleSiteVerification?`\n<meta name="google-site-verification" content="${CFG.googleSiteVerification}">`:"")+(CFG.bingSiteVerification?`\n<meta name="msvalidate.01" content="${CFG.bingSiteVerification}">`:"");
-const TODAY=new Date().toISOString().slice(0,10);
+/* When the site was last edited: the time of the latest commit, with its time zone (Google wants a full date and time).
+   The daily rebuild keeps the same value, because nothing was edited. Falls back to now if git is not available. */
+const EDITED=(()=>{try{const t=require("child_process").execSync("git log -1 --format=%cI",{stdio:["ignore","pipe","ignore"]}).toString().trim();if(!isNaN(Date.parse(t)))return t}catch(e){}return new Date().toISOString()})();
 const CONTACT={email:CFG.contactEmail||"",linkedin:CFG.linkedin,github:CFG.github,resume:CFG.resumeUrl||""};
 
 const ctx={module:{exports:{}},console,CONTACT};vm.createContext(ctx);
@@ -82,7 +84,7 @@ for(const lang of ["ko","en"]){
   const homeRel=pre+"index.html",listRel=pre+"projects/index.html";
   write(homeRel,page({lang,rel:homeRel,other:opre||"./",pageType:"home",
     title:lang==="ko"?`안정현 | ${P.title}`:`Junghyeon Ahn | ${P.title}`,desc:P.summary,body:R.homeBody(lang),
-    ld:[PERSON,{"@type":"ProfilePage","@id":abs(homeRel),url:abs(homeRel),inLanguage:lang,name:P.title,mainEntity:{"@id":PERSON["@id"]},dateModified:TODAY},
+    ld:[PERSON,{"@type":"ProfilePage","@id":abs(homeRel),url:abs(homeRel),inLanguage:lang,name:P.title,mainEntity:{"@id":PERSON["@id"]},dateModified:EDITED},
       {"@type":"WebSite","@id":CANON+"/#site",url:CANON+"/",name:"Junghyeon Ahn",inLanguage:["en","ko"],publisher:{"@id":PERSON["@id"]}}]}));
   write(listRel,page({lang,rel:listRel,other:opre+"projects/",pageType:"list",
     title:`${U.allTitle} | Junghyeon Ahn`,desc:U.allLead,body:R.listBody(lang),
@@ -93,7 +95,7 @@ for(const lang of ["ko","en"]){
     write(rel,page({lang,rel,other:R.projUrl(o,p.id),pageType:"detail",title:`${t.t} | Junghyeon Ahn`,
       desc:[t.s,...(t.o||[]).slice(0,2)].join(" "),body:R.detailBody(p,lang),image:img?CANON+"/assets/project-images/"+img:undefined,
       ld:[PERSON,{"@type":"CreativeWork",url:abs(rel),name:t.t,headline:t.t,description:t.s,inLanguage:lang,author:{"@id":PERSON["@id"]},
-        about:t.p,abstract:(t.o||[]).join(" "),keywords:p.tools,sourceOrganization:{"@type":"Organization",name:t.org},dateModified:TODAY},
+        about:t.p,abstract:(t.o||[]).join(" "),keywords:p.tools,sourceOrganization:{"@type":"Organization",name:t.org},dateModified:EDITED},
         {"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:abs(pre+"index.html")},{"@type":"ListItem",position:2,name:U.projects,item:abs(listRel)},{"@type":"ListItem",position:3,name:t.t,item:abs(rel)}]}]}));
     if(lang==="en")urls.push([rel,R.projUrl("ko",p.id)+"index.html"]);}
 }
@@ -104,11 +106,13 @@ write("projects.html",`<!doctype html><meta charset="utf-8"><meta name="robots" 
 write("404.html",`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><base href="${BASE}"><title>Page not found | Junghyeon Ahn</title><link rel="stylesheet" href="styles.css"><main class="wrap page"><h1>Page not found</h1><p class="lead"><a href="./">Home</a> · <a href="projects/">Projects</a> · <a href="en/">English</a></p></main></html>`);
 write(".nojekyll","");
 
-write("sitemap.xml",`<?xml version="1.0" encoding="UTF-8"?>
+/* Same list under two names. Search Console can keep an old fetch error for one address, so the second gives it a fresh one. */
+const SITEMAP=`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${urls.flatMap(([en,ko])=>[en,ko].map(u=>`<url><loc>${abs(u)}</loc><lastmod>${TODAY}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${abs(en)}"/><xhtml:link rel="alternate" hreflang="ko" href="${abs(ko)}"/></url>`)).join("\n")}
+${urls.flatMap(([en,ko])=>[en,ko].map(u=>`<url><loc>${abs(u)}</loc><lastmod>${EDITED}</lastmod><xhtml:link rel="alternate" hreflang="en" href="${abs(en)}"/><xhtml:link rel="alternate" hreflang="ko" href="${abs(ko)}"/></url>`)).join("\n")}
 </urlset>
-`);
+`;
+write("sitemap.xml",SITEMAP);write("sitemap-pages.xml",SITEMAP);
 write("robots.txt",`User-agent: *\nAllow: /\n\nSitemap: ${CANON}/sitemap.xml\n`);
 
 // llms.txt: a plain-text summary for AI assistants; llms-full.txt carries every project in full
