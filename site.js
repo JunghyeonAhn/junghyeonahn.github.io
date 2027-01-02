@@ -17,6 +17,16 @@ const phone=matchMedia("(max-width: 767px)"),mock=$(".demo-d");
 if(mock&&phone.matches){mock.open=false;const f=mock.querySelector("iframe"),fit=()=>{try{const y=scrollY,doc=f.contentDocument.documentElement;f.style.height="auto";f.style.height=doc.scrollHeight+"px";if(scrollY!==y)scrollTo({top:y,behavior:"instant"})}catch(e){}};
   f.addEventListener("load",()=>{fit();try{new ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){}})}
 
+/* Design diagrams: open one at a time in a viewer. Escape, the close button or a tap outside closes it. */
+const dgs=$(".dgs");
+if(dgs&&window.HTMLDialogElement){const links=[...dgs.querySelectorAll("a")],v=document.createElement("dialog"),mk=(tag,cls,txt,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;if(label)e.setAttribute("aria-label",label);return e};
+  const h=mk("div","dgv-h"),name=mk("b"),prev=mk("button","","‹",dgs.dataset.prev),nxt=mk("button","","›",dgs.dataset.next),x=mk("button","",dgs.dataset.close),b=mk("div","dgv-b");let at=0;
+  v.className="dgv";[prev,nxt,x].forEach(e=>e.type="button");h.append(name,...(links.length>1?[prev,nxt]:[]),x);b.tabIndex=0;v.append(h,b);document.body.append(v);
+  const put=i=>{at=(i+links.length)%links.length;const a=links[at],im=new Image();im.width=a.dataset.w;im.height=a.dataset.h;im.alt=a.dataset.alt;im.src=a.href;name.textContent=a.textContent;v.setAttribute("aria-label",a.textContent);b.replaceChildren(im);b.scrollTo(0,0)};
+  links.forEach((a,i)=>a.addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();put(i);v.showModal();document.documentElement.style.overflow="hidden"}));
+  prev.addEventListener("click",()=>put(at-1));nxt.addEventListener("click",()=>put(at+1));x.addEventListener("click",()=>v.close());
+  v.addEventListener("click",e=>{if(e.target===v)v.close()});v.addEventListener("close",()=>{document.documentElement.style.overflow="";links[at].focus()})}
+
 /* Process diagram: a pulse travels the pipeline step by step while it is on screen.
    All step text is always visible, so nothing below moves and nothing has to be clicked to be read.
    Tap a step, drag across the steps, or use the arrow keys to steer the pulse; it carries on after a pause.

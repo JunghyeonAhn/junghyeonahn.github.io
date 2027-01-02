@@ -126,12 +126,19 @@ ${contactBand(l)}`;
 }
 
 /* ---------- case page ---------- */
-/* Every step shows its text at once; site.js only moves a pulse along the line. */
+/* Every step shows its text at once; site.js only moves a pulse along the line.
+   Cases with design diagrams show step names only, because the diagrams carry the detail. */
 function flowBox(p,l){
-  const S=steps(p,l),U=UI[l];if(!S.length)return "";
+  const S=steps(p,l),U=UI[l],short=!!DIAGRAMS[p.id];if(!S.length)return "";
   const kinds=[...new Set(S.map(x=>x.k))];
-  return `<section class="fx" style="--n:${S.length}"><h2>${U.flowTitle}</h2><p class="fx-hint">${U.flowHint}</p><ul class="fx-legend">${kinds.map(k=>`<li class="k-${k}">${U.kinds[k]}</li>`).join("")}</ul>
-<ol class="fx-track">${S.map((x,i)=>`<li class="k-${x.k}${i===0?" on":""}"><button type="button"${i===0?' aria-current="step"':""}><span class="no">${i+1}</span><span class="nm">${esc(x.t)}</span></button><div class="fx-d"><p>${esc(x.d)}</p>${x.tool?`<span class="tool">${esc(x.tool)}</span>`:""}</div></li>`).join("")}<li class="fx-bar" aria-hidden="true"><i class="fx-pkt"></i></li></ol></section>`;
+  return `<section class="fx${short?" short":""}" style="--n:${S.length}"><h2>${U.flowTitle}</h2>${short?"":`<p class="fx-hint">${U.flowHint}</p>`}<ul class="fx-legend">${kinds.map(k=>`<li class="k-${k}">${U.kinds[k]}</li>`).join("")}</ul>
+<ol class="fx-track">${S.map((x,i)=>`<li class="k-${x.k}${i===0?" on":""}"><button type="button"${i===0?' aria-current="step"':""}><span class="no">${i+1}</span><span class="nm">${esc(x.t)}</span></button>${short?"":`<div class="fx-d"><p>${esc(x.d)}</p>${x.tool?`<span class="tool">${esc(x.tool)}</span>`:""}</div>`}</li>`).join("")}<li class="fx-bar" aria-hidden="true"><i class="fx-pkt"></i></li></ol></section>`;
+}
+
+/* Design diagrams: small previews only. site.js opens one at a time at full size; without it the link opens the image. */
+function diagrams(p,l){
+  const D=DIAGRAMS[p.id]&&DIAGRAMS[p.id][l],U=UI[l],src=f=>`assets/project-images/public/${f}.webp`;if(!D)return "";
+  return `<section class="dgs" data-close="${U.close}" data-prev="${U.prevDiagram}" data-next="${U.nextDiagram}"><h2>${U.diagrams}</h2><p class="fx-hint">${U.diagramHint}</p><ul>${D.map(([f,t,d,w,h])=>`<li><a href="${src(f)}" data-w="${w}" data-h="${h}" data-alt="${esc(d)}"><img src="${src(f+"-s")}" alt="" width="720" height="540" loading="lazy" decoding="async"><span>${esc(t)}</span></a></li>`).join("")}</ul></section>`;
 }
 
 /* The mockup is a full page in a frame, so phones start with it closed (site.js) and open it at its full height. */
@@ -151,9 +158,10 @@ function detailBody(p,l){
 <div class="br-f"><section><h2>${U.problem}</h2><p>${esc(t.p)}</p></section><section><h2>${U.role}</h2><p>${esc(t.r)}</p></section><section><h2>${U.tools}</h2><p>${esc(p.tools)}</p></section></div></div>
 ${p.link?`<div class="center"><a class="btn" href="${p.link}"${ext}>${U.visit}</a></div>`:""}
 ${flowBox(p,l)}
+${diagrams(p,l)}
 ${demo(p,l)}
 ${p.images.length?`<div class="gallery">${p.images.map(i=>`<div class="plate">${picture(i,t.t)}</div>`).join("")}</div>`:""}
-<div class="deep"><section><h2>${U.build}</h2><ul>${lis(t.b)}</ul></section>${t.d?`<section><h2>${U.key}</h2><ol>${lis(t.d)}</ol></section>`:""}</div>
+${DIAGRAMS[p.id]?`<div class="deep one"><section><h2>${U.key}</h2><ol>${lis(t.d)}</ol></section><details class="more-d"><summary><h2>${U.build}</h2></summary><ul>${lis(t.b)}</ul></details></div>`:`<div class="deep"><section><h2>${U.build}</h2><ul>${lis(t.b)}</ul></section>${t.d?`<section><h2>${U.key}</h2><ol>${lis(t.d)}</ol></section>`:""}</div>`}
 ${t.sub?`<a class="subcase" href="${projUrl(l,t.sub.id)}"><small>${l==="ko"?"하위 사례":"Sub-case"}</small><h2>${esc(t.sub.t)}</h2><p>${esc(t.sub.s)}</p><span class="more">${U.open} ›</span></a>`:""}
 ${nav(p,l)}</div>
 ${contactBand(l)}`;

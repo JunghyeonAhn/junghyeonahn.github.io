@@ -448,3 +448,64 @@ UNLISTED.splice(UNLISTED.indexOf(A),1);
 Object.assign(UI.en,{flowHint:"It runs on its own. Tap a step to stop and look closer."});
 Object.assign(UI.ko,{flowHint:"단계가 차례로 흘러갑니다. 궁금한 단계를 누르면 멈춰서 볼 수 있어요."});
 })();
+
+/* Jan 2, 2027 update: numbers and status from the Dec 30 work log, and design diagrams for two cases.
+   DIAGRAMS: [file name, title, one-line summary for the image text, width, height]. Files are public copies without
+   internal file names, academy names or keys. The English pages show the diagrams that have an English version. */
+const DIAGRAMS={
+"meta-x":{
+ko:[["dg-meta-x-1","전체 흐름","메타·GA4 수집, 라벨링, 이미지 추출, 후보 선별까지 자동으로 이어지고 승인과 업로드는 사람이 하는 전체 흐름",1440,1924],
+["dg-meta-x-2","실행 시간표","매일 05:28 메타, 06:34 GA4 수집을 시작으로 무엇이 언제 실행되는지 정리한 시간표",1440,1440],
+["dg-meta-x-3","소재 선별 로직","고성과 판별, 제외 규칙, 순위와 슬롯, 긴 문구를 줄이는 방법",1440,1440],
+["dg-meta-x-4","데이터와 실패 대응","시트마다 한 행의 기준과 이어 주는 키, 실패했을 때의 동작",1440,1342]],
+en:[["dg-meta-x-1-en","Full pipeline","Collection, labeling, image extraction and candidate selection run by themselves; people approve and upload",1440,1924],
+["dg-meta-x-3-en","Selection logic","High-performer rules, exclusions, rank and slots, and how long copy gets shortened",1440,1440]]},
+"academy":{
+ko:[["dg-academy-1","전체 흐름","11곳 수집, 시트 적재와 상태 판정, 슬랙 알림으로 이어지는 전체 흐름",1440,1480],
+["dg-academy-2","실행 시간표","예약 실행, 시트 버튼, 매주 목요일 17시 요약이 언제 무엇을 실행하는지 정리한 표",1440,1180],
+["dg-academy-3","판단 로직","오탐을 거르는 장치와 강사·강의 상태를 판정하는 기준",1440,1984],
+["dg-academy-4","데이터와 실패 대응","시트마다 한 행의 기준과 쓰기 방식, 실패했을 때의 동작",1440,1518]],
+en:[["dg-academy-1-en","Full pipeline","Collection from 11 academies, loading and status rules, then Slack notifications",1440,1480]]}};
+(()=>{const P=id=>PROJECTS.find(p=>p.id===id);
+Object.assign(UI.ko,{diagrams:"설계 도표",diagramHint:"누르면 크게 볼 수 있어요.",openDiagram:"크게 보기",close:"닫기",prevDiagram:"이전 도표",nextDiagram:"다음 도표"});
+Object.assign(UI.en,{diagrams:"Design diagrams",diagramHint:"Tap one to see it full size.",openDiagram:"View full size",close:"Close",prevDiagram:"Previous diagram",nextDiagram:"Next diagram"});
+
+/* KakaoTalk alerts: 1,991 counted test rows. The send log gives 2,308 for Dec 8 to 24. */
+const S=P("solapi");
+S.ko.o=["신청 후 약 1분 안에 알림톡 도착","12월 8일~24일 강의 2개에 2,308건 발송(발송 로그 기준)","같은 번호 중복 신청 152건은 발송 전에 차단, 이중 발송 0건","GAS 자체 비용 0원, 구독료 절감액은 청구서로 확정 예정"];
+S.en.o=["Messages arrive within about a minute of sign-up","2,308 messages for 2 courses, Dec 8–24 (from the send log)","152 repeat sign-ups from the same number stopped before sending, no message sent twice","Apps Script itself costs nothing; the subscription saving will be confirmed from the invoice"];
+S.ko.b.push("라이브 당일 리마인드 알림톡 추가 중(템플릿 2종 검수 통과)");
+S.en.b.push("Adding a reminder on the day of the live session (2 templates approved)");
+Object.assign(FLOWS.solapi[5],{3:"Arrives within about a minute; 2,308 sent Dec 8–24.",5:"약 1분 안에 도착하고, 12월 8일~24일에 2,308건이 나갔습니다."});
+IMPACT.ko.forEach(x=>{if(x[1].includes("1,991"))x[1]="신청 후 알림톡 도착, 17일간 2,308건"});
+IMPACT.en.forEach(x=>{if(x[1].includes("1,991"))x[1]="From sign-up to KakaoTalk message, 2,308 sent in 17 days"});
+
+/* Meta to X: tested, launch on hold */
+const M=P("meta-x");M.tools="Python · GitHub Actions · Google Apps Script · Meta API · GA4 API · Gemini API · X Ads MCP";
+M.ko.status="운영 시작 전";M.en.status="Not live yet";
+M.ko.b[3]="카테고리 9개마다 비어 있는 자리만큼만 후보 등록";M.en.b[3]="Candidates fill only the open slots in each of 9 categories";
+M.ko.d[1]="팀의 고성과 기준(지출 5만 원 이상, 구매 3건 이상, 10만 원당 결제수 상위 30%, 프로모션 제외)을 적용했습니다. 종료된 광고를 빼자 후보가 없는 카테고리가 생겨, X 후보는 구매 2건·상위 50%로 낮췄습니다.";
+M.en.d[1]="Applied the team's high-performer rules: at least KRW 50K spend, 3 purchases and top 30% per KRW 100K spend, excluding promotions. Removing ended ads left some categories empty, so X candidates use 2 purchases and the top 50%.";
+M.ko.d[3]="X가 링크 단축 전 원문 기준으로 글자 수를 세는 것을 발견해 웹사이트 카드로 바꿨습니다. 긴 문구는 Gemini가 줄이고, 글자 수와 원문에 없는 숫자·단어를 검사해 통과한 안만 씁니다.";
+M.en.d[3]="Found that X counts ad text before link shortening, then moved to website cards. Gemini shortens long copy, and a draft is used only if it passes checks on length, new numbers and new words.";
+
+/* Academy tracker: two readings instead of three, and the scrapers were taken over */
+const A=P("academy");
+A.ko.r="기존 학원별 수집기를 이어받아 수집 모니터, 시트 적재와 상태 판정, 관리 시트 반영, 주간 슬랙 요약, 팔로워 수집을 만들고 운영합니다.";
+A.en.r="Took over the existing scrapers, then built and run the rest: collection monitoring, loading into sheets, status rules, the planning-sheet sync, the weekly Slack summary and follower collection.";
+A.ko.b[3]="관리 시트의 업데이트 일자·대기불가·스케줄 열을 검토용 탭에 자동 기입(원본 시트는 읽기만)";
+A.en.b[3]="Planning-sheet columns (last update, full or open, schedule) filled automatically in a review tab; the source sheet is read-only";
+A.ko.d[0]="같은 이미지를 매주 다르게 읽는 문제가 있어, 출력 형식을 고정하고 그대로인 이미지는 다시 읽지 않게 했습니다. 두 번 읽어 결과가 다르면 '판독 불일치'로 남겨 사람이 확인합니다.";
+A.en.d[0]="The same image was read differently week to week, so the output format is fixed and unchanged images are not re-read. If two readings differ, the case is marked as a mismatch for a person to check.";
+A.ko.d.splice(1,0,"목록이 덜 읽혀 강사가 그만둔 것처럼 보이는 일을 막으려고, 찾은 글이 직전의 70%보다 적으면 그 회차는 판정을 미룹니다.");
+A.en.d.splice(1,0,"A half-read list can look like instructors leaving, so if a run finds under 70% of the previous count, status is not judged that time.");
+Object.assign(FLOWS.academy[1],{3:"Images become class, day, time and status; two readings that differ go to a person.",5:"이미지를 반·요일·시간·상태로 읽고, 두 번 읽어 다르면 사람이 확인합니다."});
+
+/* VOC data reused for ad copy; totals in the career section; one more row in the data table */
+P("voc").ko.o.push("게시글 9,183건과 댓글 표본 3,000건의 말투·관심사로 12개 분야 광고 카피 제작(광고 효과는 측정 전)");
+P("voc").en.o.push("Tone and interests from 9,183 posts and a 3,000-comment sample went into ad copy for 12 fields (effect not measured yet)");
+EXPERIENCE.ko[0][3][0]="강의 오픈, CRM, 광고, 데이터 파이프라인을 생성형 AI로 기획·구축했습니다(2026년 12월 기준 과제 34개, 진행 중 포함).";
+EXPERIENCE.en[0][3][0]="Built internal launch, CRM, ad and data pipelines with generative AI: 34 projects as of December 2026, including ones in progress.";
+COLLECT.ko.rows.push(["버튜버 유튜브 댓글","약 11만 건 → 정제 7.7만 건","팬덤 말투 광고 카피 초안",""]);
+COLLECT.en.rows.push(["VTuber YouTube comments","~110,000, cleaned to 77,000","Draft ad copy in the fandom's tone",""]);
+})();
